@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CarromClub — Flick, Pocket & Play Together</title>
-  <meta name="description" content="Classic wooden Carrom board game with realistic physics, Queen cover rules, smart AI, local 2-player, and Free4Talk room sync. 100% free." />
+  <title>CarromClub — 1P, 2P, 3P & 4P Carrom Game</title>
+  <meta name="description" content="Classic wooden Carrom board game with realistic physics, Queen cover rules, smart AI, 2P/3P/4P individual play, and Free4Talk room sync. 100% free." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -45,7 +45,7 @@
       <div class="leading-tight truncate">
         <div class="font-extrabold text-base sm:text-lg tracking-tight text-amber-100">CarromClub</div>
         <div id="f4t-badge" class="text-[11px] font-medium text-amber-300/80 flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Free · Local &amp; Room Ready
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Free · 2P / 3P / 4P &amp; Room Sync
         </div>
       </div>
     </div>
@@ -55,7 +55,7 @@
         <i data-lucide="help-circle" class="w-4 h-4"></i><span class="hidden sm:inline">Rules</span>
       </button>
       <button type="button" id="btn-mute" aria-label="Toggle sound" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 transition-colors">
-        <i data-lucide="volume-2" class="w-4 h-4" id="icon-vol"></i>
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
       </button>
       <button type="button" id="btn-new" aria-label="New game" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-extrabold flex items-center gap-1 shadow transition-colors">
         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> New
@@ -66,43 +66,26 @@
   <!-- Main Game Area -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-5 pb-4 flex flex-col items-center justify-center gap-2.5">
 
-    <!-- Scoreboard & Mode Bar -->
-    <div class="w-full max-w-[540px] grid grid-cols-3 gap-2 items-center">
-      <!-- Player 1 (White) -->
-      <div id="card-p1" class="rounded-2xl p-2.5 bg-white/10 border-2 border-amber-400 shadow-lg transition-all flex items-center gap-2">
-        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-50 to-amber-200 border-2 border-amber-700 shadow-inner shrink-0"></div>
-        <div class="min-w-0">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-200 truncate" id="label-p1">White (You)</div>
-          <div class="text-lg font-extrabold leading-none mt-0.5 tabular-nums"><span id="score-p1">0</span> <span class="text-[10px] font-medium text-amber-300/80" id="left-p1">9 left</span></div>
-        </div>
-      </div>
+    <!-- Dynamic Scoreboard (2P / 3P / 4P) -->
+    <div id="scoreboard" class="w-full max-w-[540px] grid gap-2 grid-cols-2"></div>
 
-      <!-- Center Turn / Queen Pill -->
-      <div class="text-center px-1 space-y-1">
-        <div id="turn-pill" class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-stone-950 shadow">
-          White's Turn
-        </div>
-        <div id="queen-pill" class="text-[10px] font-semibold text-rose-300 tracking-wide">
-          Queen: On Board
-        </div>
+    <!-- Turn & Queen Status Row -->
+    <div class="w-full max-w-[540px] flex items-center justify-between gap-2 text-xs px-1">
+      <div id="turn-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-stone-950 shadow">
+        P1's Turn
       </div>
-
-      <!-- Player 2 (Black / AI) -->
-      <div id="card-p2" class="rounded-2xl p-2.5 bg-white/5 border-2 border-white/10 transition-all flex items-center justify-end gap-2 text-right">
-        <div class="min-w-0">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-300 truncate" id="label-p2">Black (AI)</div>
-          <div class="text-lg font-extrabold leading-none mt-0.5 tabular-nums"><span id="score-p2">0</span> <span class="text-[10px] font-medium text-stone-400" id="left-p2">9 left</span></div>
-        </div>
-        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-stone-600 to-stone-950 border-2 border-stone-400 shadow-inner shrink-0"></div>
-      </div>
+      <div id="coins-left-pill" class="text-[11px] font-semibold text-amber-200/80">18 coins left</div>
+      <div id="queen-pill" class="text-[11px] font-semibold text-rose-300">Queen: On Board</div>
     </div>
 
     <!-- Mode Selector Pills -->
     <div class="w-full max-w-[540px] flex items-center justify-between gap-2 flex-wrap text-xs">
-      <div class="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-white/10">
-        <button type="button" data-mode="ai" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors">vs AI</button>
-        <button type="button" data-mode="local" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors">2P Local</button>
-        <button type="button" data-mode="room" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors hidden" id="btn-mode-room">Room Sync</button>
+      <div class="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-white/10 overflow-x-auto">
+        <button type="button" data-mode="ai" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors shrink-0">vs AI</button>
+        <button type="button" data-mode="local2" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors shrink-0">2P</button>
+        <button type="button" data-mode="local3" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors shrink-0">3P</button>
+        <button type="button" data-mode="local4" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors shrink-0">4P</button>
+        <button type="button" data-mode="room" class="mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors shrink-0 hidden" id="btn-mode-room">Room Sync</button>
       </div>
       <div class="flex items-center gap-1.5" id="ai-diff-wrap">
         <span class="text-[11px] text-amber-200/80 font-semibold">AI:</span>
@@ -112,7 +95,7 @@
           <option value="hard">Hard</option>
         </select>
       </div>
-      <div id="status-msg" class="text-[11px] font-semibold text-amber-200/90 hidden sm:block">Drag back to aim &amp; flick!</div>
+      <div id="room-role-pill" class="hidden text-[11px] font-semibold text-emerald-300"></div>
     </div>
 
     <!-- Canvas Board Wrapper -->
@@ -126,12 +109,9 @@
       <div id="win-overlay" class="hidden absolute inset-0 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-5 z-20">
         <div class="w-full max-w-xs rounded-3xl bg-gradient-to-b from-amber-900 to-stone-900 border border-amber-400/50 p-6 text-center space-y-4 shadow-2xl animate-pop">
           <div class="text-4xl">🏆</div>
-          <h2 id="win-title" class="text-2xl font-extrabold text-amber-200">White Wins!</h2>
-          <p id="win-subtitle" class="text-sm text-amber-100/80">Great shot! Play again?</p>
-          <div class="flex justify-center gap-4 text-sm font-bold bg-black/30 rounded-2xl py-2.5">
-            <div><span class="text-amber-300">White:</span> <span id="win-s1">0</span></div>
-            <div><span class="text-stone-300">Black:</span> <span id="win-s2">0</span></div>
-          </div>
+          <h2 id="win-title" class="text-2xl font-extrabold text-amber-200">P1 Wins!</h2>
+          <p id="win-subtitle" class="text-sm text-amber-100/80">Great game! Play again?</p>
+          <div id="win-scores" class="flex flex-wrap justify-center gap-3 text-sm font-bold bg-black/30 rounded-2xl py-3 px-3"></div>
           <button type="button" id="btn-play-again" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold text-sm shadow-lg transition-colors">
             Play Again
           </button>
@@ -141,13 +121,13 @@
 
     <!-- Striker Baseline Slider -->
     <div class="w-full max-w-[540px] rounded-2xl bg-black/35 border border-white/10 px-4 py-3 flex items-center gap-3">
-      <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 shrink-0">Slide</span>
+      <span id="slider-label" class="text-[11px] font-bold uppercase tracking-wider text-amber-300 shrink-0 w-12">Slide</span>
       <input id="striker-slider" type="range" min="116" max="484" step="1" value="300" aria-label="Slide striker along baseline" class="flex-1 h-2 rounded-full bg-amber-950 appearance-none cursor-pointer" />
       <span id="power-readout" class="text-[11px] font-mono font-bold text-amber-200 w-16 text-right shrink-0">Pull to aim</span>
     </div>
 
     <p class="text-[11px] text-amber-200/60 text-center max-w-[540px]">
-      Slide striker left/right (or use ←/→ keys), then <strong>drag backward anywhere on the board</strong> to aim and release to flick!
+      In <strong>3P / 4P</strong> individual mode, every player gets their own baseline side—any coin pocketed earns <strong>+1 pt</strong> (Queen cover <strong>+3 pts</strong>), highest score wins!
     </p>
   </main>
 
@@ -159,21 +139,19 @@
         <button type="button" id="btn-close-rules" class="p-1.5 rounded-lg hover:bg-white/10 text-amber-100"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <ul class="space-y-2 text-sm text-amber-100/85 list-disc pl-5">
-        <li><strong>Goal:</strong> Clear all 9 of your coins (White or Black) before your opponent.</li>
-        <li><strong>Aim &amp; Flick:</strong> Position your striker with the slider, then pull back on the board to set direction and power.</li>
-        <li><strong>Bonus Turn:</strong> Pocketing your own coin lets you shoot again immediately.</li>
-        <li><strong>Red Queen (+3 pts):</strong> After pocketing the Queen, pocket one of your own coins on the same or next shot to cover it—otherwise it returns to the center.</li>
-        <li><strong>Foul:</strong> Pocketing the striker returns one of your pocketed coins to the board and ends your turn.</li>
+        <li><strong>vs AI / 2P Classic:</strong> P1 plays White (bottom) and P2 plays Black (top). Clear all 9 of your coins first!</li>
+        <li><strong>3P &amp; 4P Individual (Free-for-All):</strong> Each player sits on a separate baseline side (Bottom, Top, Right, Left). Every coin you pocket gives <strong>+1 pt</strong>—highest score when the board clears wins!</li>
+        <li><strong>Red Queen (+3 pts):</strong> Pocket any valid coin on the same or next shot to cover the Queen—otherwise it returns to center.</li>
+        <li><strong>Bonus Turn:</strong> Pocketing a scoring coin lets you shoot again immediately.</li>
+        <li><strong>Foul:</strong> Pocketing the striker returns one coin to center (if any), costs 1 point in FFA mode, and ends your turn.</li>
+        <li><strong>Free4Talk Room Sync:</strong> Automatically assigns seats P1–P4 from the room's participant list so 2, 3, or 4 friends play individually in real time!</li>
       </ul>
-      <div class="rounded-xl bg-white/5 p-3 text-xs text-amber-200/80">
-        <strong>100% Free &amp; Private:</strong> No ads, no login, no data collection. When opened inside a Free4Talk room with another player, <em>Room Sync</em> automatically shares turns via the room message bridge.
-      </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. FREE4TALK EXTERNAL APP BRIDGE (READY + MESSAGE + DISPLAY_MODE)
+    // 1. FREE4TALK EXTERNAL APP BRIDGE (READY + 2P/3P/4P MESSAGE SYNC)
     // =========================================================================
     const F4T = {
       connected: false,
@@ -198,11 +176,24 @@
           to: others.join('|'),
           data: JSON.stringify(payload)
         });
+      },
+      getMySeatIndex() {
+        if (!this.participants.length || !this.me.id) return this.me.role === 'GUEST' ? 1 : 0;
+        const ordered = getOrderedParticipants();
+        const idx = ordered.findIndex(p => p.id === this.me.id);
+        return idx; // 0..3, or -1 if spectator (>4)
       }
     };
 
+    function getOrderedParticipants() {
+      // Deterministic seat order: OWNER first, then GUESTs sorted by ID
+      const owners = F4T.participants.filter(p => p.role === 'OWNER').sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const guests = F4T.participants.filter(p => p.role !== 'OWNER').sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      return [...owners, ...guests];
+    }
+
     // =========================================================================
-    // 2. AUDIO ENGINE (Web Audio API — zero external sound files)
+    // 2. AUDIO ENGINE (Web Audio API)
     // =========================================================================
     let audioCtx = null;
     let userMuted = false;
@@ -232,14 +223,8 @@
     }
     const sfx = {
       flick(p) { playTone(210 + p * 80, 0.09, 'triangle', Math.min(0.22, 0.08 + p * 0.12), 95); },
-      clack(v) {
-        const vol = Math.min(0.18, Math.max(0.02, v * 0.015));
-        playTone(620 + Math.random() * 140, 0.045, 'sine', vol, 260);
-      },
-      wall(v) {
-        const vol = Math.min(0.14, Math.max(0.015, v * 0.012));
-        playTone(280, 0.05, 'triangle', vol, 140);
-      },
+      clack(v) { playTone(620 + Math.random() * 140, 0.045, 'sine', Math.min(0.18, Math.max(0.02, v * 0.015)), 260); },
+      wall(v) { playTone(280, 0.05, 'triangle', Math.min(0.14, Math.max(0.015, v * 0.012)), 140); },
       pocket() {
         playTone(520, 0.09, 'sine', 0.16, 780);
         setTimeout(() => playTone(780, 0.12, 'sine', 0.13, 1040), 55);
@@ -254,19 +239,19 @@
     };
 
     // =========================================================================
-    // 3. PHYSICS CONSTANTS & STATE
+    // 3. PHYSICS & SEAT CONFIG (Up to 4 Individual Players)
     // =========================================================================
     const SIZE = 600;
-    const MARGIN = 44;         // wood border width
-    const PLAY_MIN = MARGIN;   // 44
-    const PLAY_MAX = SIZE - MARGIN; // 556
+    const MARGIN = 44;
+    const PLAY_MIN = MARGIN;
+    const PLAY_MAX = SIZE - MARGIN;
     const POCKET_R = 25;
     const COIN_R = 13.5;
     const STRIKER_R = 18.5;
-    const BASE_MIN_X = 116;
-    const BASE_MAX_X = 484;
-    const BASE_Y_WHITE = 468;
-    const BASE_Y_BLACK = 132;
+    const BASE_MIN = 116;
+    const BASE_MAX = 484;
+    const BASE_LOW = 132;
+    const BASE_HIGH = 468;
     const MAX_PULL = 140;
     const MAX_SPEED = 20.5;
     const FRICTION = 0.986;
@@ -278,86 +263,117 @@
       { x: PLAY_MAX - 7, y: PLAY_MAX - 7 }
     ];
 
+    const SEATS = [
+      { id: 0, label: 'P1', side: 'bottom', axis: 'x', fixed: BASE_HIGH, color: '#f59e0b', ring: 'border-amber-400', dot: 'bg-amber-400', text: 'text-amber-300', coinColor: 'white' },
+      { id: 1, label: 'P2', side: 'top',    axis: 'x', fixed: BASE_LOW,  color: '#38bdf8', ring: 'border-sky-400',   dot: 'bg-sky-400',   text: 'text-sky-300',   coinColor: 'black' },
+      { id: 2, label: 'P3', side: 'right',  axis: 'y', fixed: BASE_HIGH, color: '#34d399', ring: 'border-emerald-400', dot: 'bg-emerald-400', text: 'text-emerald-300', coinColor: null },
+      { id: 3, label: 'P4', side: 'left',   axis: 'y', fixed: BASE_LOW,  color: '#fb7185', ring: 'border-rose-400',  dot: 'bg-rose-400',  text: 'text-rose-300',  coinColor: null }
+    ];
+
     const canvas = document.getElementById('carrom-canvas');
     const ctx = canvas.getContext('2d');
     const slider = document.getElementById('striker-slider');
 
-    let mode = 'ai'; // 'ai' | 'local' | 'room'
+    let mode = 'ai';       // 'ai' | 'local2' | 'local3' | 'local4' | 'room'
+    let playerCount = 2;   // 2, 3, or 4
+    let isFFA = false;     // true when 3P or 4P individual scoring
     let aiDiff = 'medium';
     let coins = [];
     let striker = null;
-    let turn = 'white'; // 'white' | 'black'
-    let phase = 'aim';  // 'aim' | 'moving' | 'ai_thinking' | 'gameover'
-    let score = { white: 0, black: 0 };
-    let queenState = 'board'; // 'board' | 'pending_white' | 'pending_black' | 'covered_white' | 'covered_black'
-    let turnPocketed = { own: 0, opp: 0, queen: false, foul: false };
+    let turnIdx = 0;       // 0 .. playerCount-1
+    let phase = 'aim';     // 'aim' | 'moving' | 'ai_thinking' | 'gameover'
+    let scores = [0, 0, 0, 0];
+    let queenState = 'board'; // 'board' | 'pending_0'..'pending_3' | 'covered_0'..'covered_3'
+    let turnPocketed = { valid: 0, queen: false, foul: false, lastColor: 'white' };
     let pocketAnims = [];
-    let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0, power: 0 };
+    let drag = { active: false, startX: 0, startY: 0, dx: 0, dy: 0, power: 0 };
     let aiTimer = null;
     let lastClack = 0;
+
+    function activeSeat() { return SEATS[turnIdx] || SEATS[0]; }
+
+    function playerName(idx) {
+      if (mode === 'room') {
+        const mySeat = F4T.getMySeatIndex();
+        if (idx === mySeat) return `P${idx + 1} (You)`;
+        const ordered = getOrderedParticipants();
+        const p = ordered[idx];
+        return p ? (p.role === 'OWNER' ? `P${idx + 1} (Host)` : `P${idx + 1}`) : `P${idx + 1} (Wait)`;
+      }
+      if (mode === 'ai') return idx === 0 ? 'White (You)' : 'Black (AI)';
+      if (mode === 'local2') return idx === 0 ? 'P1 (White)' : 'P2 (Black)';
+      return `P${idx + 1}`;
+    }
 
     function createInitialCoins() {
       const list = [];
       let id = 1;
       const cx = SIZE / 2, cy = SIZE / 2;
-      // Queen at center
       list.push({ id: id++, type: 'queen', x: cx, y: cy, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
 
-      // Inner ring of 6 (alternating white/black)
       const r1 = COIN_R * 2.08;
       for (let i = 0; i < 6; i++) {
         const a = (Math.PI / 3) * i - Math.PI / 2;
         list.push({
-          id: id++,
-          type: i % 2 === 0 ? 'white' : 'black',
-          x: cx + Math.cos(a) * r1,
-          y: cy + Math.sin(a) * r1,
+          id: id++, type: i % 2 === 0 ? 'white' : 'black',
+          x: cx + Math.cos(a) * r1, y: cy + Math.sin(a) * r1,
           vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false
         });
       }
-      // Outer ring of 12
       const r2 = COIN_R * 3.92;
-      const outerTypes = ['white','black','white','white','black','white','black','black','white','black','black','black'];
-      // Ensure exactly 9 white and 9 black total (inner has 3w 3b -> need 6w 6b)
-      const balancedOuter = ['white','black','white','black','white','black','white','black','white','black','white','black'];
       for (let i = 0; i < 12; i++) {
         const a = (Math.PI / 6) * i - Math.PI / 2;
         list.push({
-          id: id++,
-          type: balancedOuter[i],
-          x: cx + Math.cos(a) * r2,
-          y: cy + Math.sin(a) * r2,
+          id: id++, type: i % 2 === 0 ? 'white' : 'black',
+          x: cx + Math.cos(a) * r2, y: cy + Math.sin(a) * r2,
           vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false
         });
       }
       return list;
     }
 
-    function placeStriker(xVal = 300) {
-      const clamped = Math.max(BASE_MIN_X, Math.min(BASE_MAX_X, xVal));
-      const y = turn === 'white' ? BASE_Y_WHITE : BASE_Y_BLACK;
+    function placeStriker(pos = 300) {
+      const seat = activeSeat();
+      const clamped = Math.max(BASE_MIN, Math.min(BASE_MAX, pos));
       striker = {
-        type: 'striker', x: clamped, y, vx: 0, vy: 0, r: STRIKER_R, m: 2.2, pocketed: false
+        type: 'striker',
+        x: seat.axis === 'x' ? clamped : seat.fixed,
+        y: seat.axis === 'y' ? clamped : seat.fixed,
+        vx: 0, vy: 0, r: STRIKER_R, m: 2.2, pocketed: false
       };
       slider.value = String(Math.round(clamped));
     }
 
-    function resetGame(broadcast = false) {
+    function resetGame(broadcast = false, forcedCount = null) {
       clearTimeout(aiTimer);
+      if (forcedCount) {
+        playerCount = Math.max(2, Math.min(4, forcedCount));
+      } else if (mode === 'local3') {
+        playerCount = 3;
+      } else if (mode === 'local4') {
+        playerCount = 4;
+      } else if (mode === 'room') {
+        const cnt = F4T.participants.length;
+        playerCount = Math.max(2, Math.min(4, cnt || 2));
+      } else {
+        playerCount = 2;
+      }
+
+      isFFA = playerCount >= 3;
       coins = createInitialCoins();
       pocketAnims = [];
-      score = { white: 0, black: 0 };
+      scores = [0, 0, 0, 0];
       queenState = 'board';
-      turn = 'white';
+      turnIdx = 0;
       phase = 'aim';
-      turnPocketed = { own: 0, opp: 0, queen: false, foul: false };
+      turnPocketed = { valid: 0, queen: false, foul: false, lastColor: 'white' };
       drag.active = false;
       placeStriker(300);
       document.getElementById('win-overlay').classList.add('hidden');
       updateUI();
-      showBoardToast('New Match! White breaks first');
+      showBoardToast(isFFA ? `${playerCount}-Player Free-for-All! P1 starts` : 'New Match! P1 starts');
       if (broadcast && mode === 'room') {
-        F4T.sendRoom({ type: 'RESET' });
+        F4T.sendRoom({ type: 'RESET', count: playerCount });
       }
     }
 
@@ -375,56 +391,80 @@
 
     function canLocalControl() {
       if (phase !== 'aim') return false;
-      if (mode === 'ai') return turn === 'white';
+      if (mode === 'ai') return turnIdx === 0;
       if (mode === 'room') {
-        const myColor = F4T.me.role === 'GUEST' ? 'black' : 'white';
-        return turn === myColor;
+        const mySeat = F4T.getMySeatIndex();
+        return mySeat === turnIdx;
       }
       return true;
     }
 
     function updateUI() {
+      const sb = document.getElementById('scoreboard');
+      sb.className = `w-full max-w-[540px] grid gap-2 ${
+        playerCount === 2 ? 'grid-cols-2' : (playerCount === 3 ? 'grid-cols-3' : 'grid-cols-4')
+      }`;
+
       const leftW = coins.filter(c => c.type === 'white' && !c.pocketed).length;
       const leftB = coins.filter(c => c.type === 'black' && !c.pocketed).length;
-      document.getElementById('score-p1').textContent = score.white;
-      document.getElementById('score-p2').textContent = score.black;
-      document.getElementById('left-p1').textContent = `${leftW} left`;
-      document.getElementById('left-p2').textContent = `${leftB} left`;
+      const leftTotal = leftW + leftB;
 
-      const p1Label = mode === 'room' ? (F4T.me.role === 'GUEST' ? 'White (Host)' : 'White (You)') : (mode === 'ai' ? 'White (You)' : 'Player 1');
-      const p2Label = mode === 'room' ? (F4T.me.role === 'GUEST' ? 'Black (You)' : 'Black (Guest)') : (mode === 'ai' ? 'Black (AI)' : 'Player 2');
-      document.getElementById('label-p1').textContent = p1Label;
-      document.getElementById('label-p2').textContent = p2Label;
+      sb.innerHTML = SEATS.slice(0, playerCount).map((s, idx) => {
+        const active = turnIdx === idx && phase !== 'gameover';
+        const sub = isFFA ? `${s.side}` : (idx === 0 ? `${leftW} left` : `${leftB} left`);
+        return `
+          <div class="rounded-2xl px-2.5 py-2 border-2 transition-all flex items-center gap-2 min-w-0 ${
+            active ? `bg-white/15 ${s.ring} shadow-lg` : 'bg-white/5 border-white/10 opacity-75'
+          }">
+            <span class="w-3 h-3 rounded-full shrink-0 ${s.dot}"></span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate ${s.text}">${playerName(idx)}</div>
+              <div class="flex items-baseline gap-1.5 leading-none mt-0.5">
+                <span class="text-base sm:text-lg font-extrabold tabular-nums">${scores[idx]}</span>
+                <span class="text-[9px] text-amber-200/70 uppercase">${sub}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
 
-      document.getElementById('card-p1').className = `rounded-2xl p-2.5 border-2 transition-all flex items-center gap-2 ${
-        turn === 'white' ? 'bg-amber-400/20 border-amber-400 shadow-lg' : 'bg-white/5 border-white/10 opacity-75'
-      }`;
-      document.getElementById('card-p2').className = `rounded-2xl p-2.5 border-2 transition-all flex items-center justify-end gap-2 text-right ${
-        turn === 'black' ? 'bg-amber-400/20 border-amber-400 shadow-lg' : 'bg-white/5 border-white/10 opacity-75'
-      }`;
-
+      const seat = activeSeat();
       const tPill = document.getElementById('turn-pill');
-      tPill.textContent = phase === 'ai_thinking' ? 'AI Aiming…' : (turn === 'white' ? "White's Turn" : "Black's Turn");
-      tPill.className = `inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow ${
-        turn === 'white' ? 'bg-amber-100 text-stone-950' : 'bg-stone-800 text-amber-200 border border-amber-400/40'
-      }`;
+      tPill.textContent = phase === 'ai_thinking' ? 'AI Aiming…' : `${playerName(turnIdx)}'s Turn`;
+      tPill.style.background = seat.color;
+      tPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold text-stone-950 shadow';
 
-      const qMap = {
-        board: 'Queen: On Board',
-        pending_white: 'Queen: White must cover!',
-        pending_black: 'Queen: Black must cover!',
-        covered_white: 'Queen: Covered (White +3)',
-        covered_black: 'Queen: Covered (Black +3)'
-      };
-      document.getElementById('queen-pill').textContent = qMap[queenState] || '';
+      document.getElementById('coins-left-pill').textContent = `${leftTotal} coin${leftTotal === 1 ? '' : 's'} left`;
+
+      let qText = 'Queen: On Board';
+      if (queenState.startsWith('pending_')) {
+        const i = Number(queenState.split('_')[1]);
+        qText = `Queen: ${playerName(i)} must cover!`;
+      } else if (queenState.startsWith('covered_')) {
+        const i = Number(queenState.split('_')[1]);
+        qText = `Queen: ${playerName(i)} (+3)`;
+      }
+      document.getElementById('queen-pill').textContent = qText;
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const active = btn.getAttribute('data-mode') === mode;
-        btn.className = `mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors ${
+        btn.className = `mode-btn px-2.5 py-1 rounded-lg font-bold transition-colors shrink-0 ${
           active ? 'bg-amber-400 text-stone-950' : 'text-amber-100/80 hover:bg-white/10'
         }`;
       });
       document.getElementById('ai-diff-wrap').style.display = mode === 'ai' ? 'flex' : 'none';
+
+      const rolePill = document.getElementById('room-role-pill');
+      if (mode === 'room' && F4T.connected) {
+        const mySeat = F4T.getMySeatIndex();
+        rolePill.classList.remove('hidden');
+        rolePill.textContent = mySeat >= 0 && mySeat < 4
+          ? `Seat: P${mySeat + 1} · ${F4T.participants.length} in room`
+          : `Spectator (${F4T.participants.length}/4)`;
+      } else {
+        rolePill.classList.add('hidden');
+      }
+
+      document.getElementById('slider-label').textContent = seat.axis === 'x' ? 'Slide' : 'Up/Dn';
       slider.disabled = !canLocalControl();
     }
 
@@ -432,18 +472,17 @@
     // 4. PHYSICS STEP
     // =========================================================================
     function returnOneCoinToCenter(type) {
-      const c = coins.find(x => x.type === type && x.pocketed);
+      const c = coins.find(x => (type ? x.type === type : x.type !== 'queen') && x.pocketed);
       if (!c) return false;
       c.pocketed = false;
       c.vx = 0; c.vy = 0;
-      // Find free spot near center
-      let cx = SIZE / 2, cy = SIZE / 2;
-      for (let rad = 0; rad <= 75; rad += 14) {
+      const cx = SIZE / 2, cy = SIZE / 2;
+      for (let rad = 0; rad <= 85; rad += 14) {
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
-          const tx = cx + Math.cos(a) * rad;
-          const ty = cy + Math.sin(a) * rad;
-          const blocked = coins.some(o => !o.pocketed && o !== c && Math.hypot(o.x - tx, o.y - ty) < COIN_R * 2.1);
-          if (!blocked) { c.x = tx; c.y = ty; return true; }
+          const tx = cx + Math.cos(a) * rad, ty = cy + Math.sin(a) * rad;
+          if (!coins.some(o => !o.pocketed && o !== c && Math.hypot(o.x - tx, o.y - ty) < COIN_R * 2.1)) {
+            c.x = tx; c.y = ty; return true;
+          }
         }
       }
       c.x = cx; c.y = cy;
@@ -455,13 +494,12 @@
       ensureAudio();
       striker.vx = vx;
       striker.vy = vy;
-      turnPocketed = { own: 0, opp: 0, queen: false, foul: false };
+      turnPocketed = { valid: 0, queen: false, foul: false, lastColor: 'white' };
       phase = 'moving';
       drag.active = false;
-      const powerRatio = Math.min(1, Math.hypot(vx, vy) / MAX_SPEED);
-      sfx.flick(powerRatio);
+      sfx.flick(Math.min(1, Math.hypot(vx, vy) / MAX_SPEED));
       if (broadcast && mode === 'room') {
-        F4T.sendRoom({ type: 'SHOT', sx: striker.x, vx, vy });
+        F4T.sendRoom({ type: 'SHOT', turn: turnIdx, sx: striker.x, sy: striker.y, vx, vy });
       }
       updateUI();
     }
@@ -471,21 +509,16 @@
       const bodies = [...coins.filter(c => !c.pocketed)];
       if (striker && !striker.pocketed) bodies.push(striker);
 
-      // Sub-steps for rock-solid collision resolution
       const sub = 3;
       for (let s = 0; s < sub; s++) {
         for (const b of bodies) {
           b.x += b.vx / sub;
           b.y += b.vy / sub;
-
-          // Wall bounces
           if (b.x - b.r < PLAY_MIN) { b.x = PLAY_MIN + b.r; b.vx = Math.abs(b.vx) * 0.78; sfx.wall(Math.abs(b.vx)); }
           if (b.x + b.r > PLAY_MAX) { b.x = PLAY_MAX - b.r; b.vx = -Math.abs(b.vx) * 0.78; sfx.wall(Math.abs(b.vx)); }
           if (b.y - b.r < PLAY_MIN) { b.y = PLAY_MIN + b.r; b.vy = Math.abs(b.vy) * 0.78; sfx.wall(Math.abs(b.vy)); }
           if (b.y + b.r > PLAY_MAX) { b.y = PLAY_MAX - b.r; b.vy = -Math.abs(b.vy) * 0.78; sfx.wall(Math.abs(b.vy)); }
         }
-
-        // Circle-circle elastic collisions
         for (let i = 0; i < bodies.length; i++) {
           for (let j = i + 1; j < bodies.length; j++) {
             const a = bodies[i], b = bodies[j];
@@ -494,7 +527,7 @@
             const minD = a.r + b.r;
             if (dist > 0 && dist < minD) {
               const nx = dx / dist, ny = dy / dist;
-              const overlap = (minD - dist);
+              const overlap = minD - dist;
               const totalM = a.m + b.m;
               a.x -= nx * overlap * (b.m / totalM);
               a.y -= ny * overlap * (b.m / totalM);
@@ -504,16 +537,12 @@
               const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
               const velAlong = rvx * nx + rvy * ny;
               if (velAlong < 0) {
-                const restitution = 0.86;
-                const imp = -(1 + restitution) * velAlong / (1 / a.m + 1 / b.m);
-                a.vx -= (imp / a.m) * nx;
-                a.vy -= (imp / a.m) * ny;
-                b.vx += (imp / b.m) * nx;
-                b.vy += (imp / b.m) * ny;
+                const imp = -(1 + 0.86) * velAlong / (1 / a.m + 1 / b.m);
+                a.vx -= (imp / a.m) * nx; a.vy -= (imp / a.m) * ny;
+                b.vx += (imp / b.m) * nx; b.vy += (imp / b.m) * ny;
                 const now = performance.now();
                 if (now - lastClack > 35 && Math.abs(velAlong) > 0.7) {
-                  sfx.clack(Math.abs(velAlong));
-                  lastClack = now;
+                  sfx.clack(Math.abs(velAlong)); lastClack = now;
                 }
               }
             }
@@ -521,275 +550,236 @@
         }
       }
 
-      // Friction + pocket detection
       let movingAny = false;
       for (const b of bodies) {
-        b.vx *= FRICTION;
-        b.vy *= FRICTION;
+        b.vx *= FRICTION; b.vy *= FRICTION;
         if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
         else movingAny = true;
 
-        // Check pockets
         for (const p of POCKETS) {
           if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R - 1) {
-            b.pocketed = true;
-            b.vx = 0; b.vy = 0;
+            b.pocketed = true; b.vx = 0; b.vy = 0;
             pocketAnims.push({ x: p.x, y: p.y, r: b.r, t: 0, type: b.type });
             if (b.type === 'striker') {
-              turnPocketed.foul = true;
-              sfx.foul();
+              turnPocketed.foul = true; sfx.foul();
+            } else if (b.type === 'queen') {
+              turnPocketed.queen = true; sfx.pocket();
             } else {
               sfx.pocket();
-              if (b.type === 'queen') {
-                turnPocketed.queen = true;
-              } else if (b.type === turn) {
-                turnPocketed.own++;
-                score[turn]++;
+              if (isFFA) {
+                turnPocketed.valid++;
+                turnPocketed.lastColor = b.type;
+                scores[turnIdx]++;
               } else {
-                const opp = turn === 'white' ? 'black' : 'white';
-                turnPocketed.opp++;
-                score[opp]++;
+                const myColor = turnIdx === 0 ? 'white' : 'black';
+                if (b.type === myColor) {
+                  turnPocketed.valid++;
+                  scores[turnIdx]++;
+                } else {
+                  const opp = turnIdx === 0 ? 1 : 0;
+                  scores[opp]++;
+                }
               }
             }
             break;
           }
         }
       }
-
       if (!movingAny) finishTurn();
     }
 
     function finishTurn() {
-      const opp = turn === 'white' ? 'black' : 'white';
       let keepTurn = false;
       let toast = '';
 
       // Queen cover logic
       if (turnPocketed.queen) {
-        if (turnPocketed.own > 0 && !turnPocketed.foul) {
-          queenState = 'covered_' + turn;
-          score[turn] += 3;
-          toast = `${turn === 'white' ? 'White' : 'Black'} covered the Queen! +3`;
+        if (turnPocketed.valid > 0 && !turnPocketed.foul) {
+          queenState = `covered_${turnIdx}`;
+          scores[turnIdx] += 3;
+          toast = `${playerName(turnIdx)} covered the Queen! +3`;
           keepTurn = true;
         } else if (turnPocketed.foul) {
           returnOneCoinToCenter('queen');
           queenState = 'board';
           toast = 'Foul! Queen returned to center.';
         } else {
-          queenState = 'pending_' + turn;
-          toast = 'Queen pocketed! Cover it next shot.';
+          queenState = `pending_${turnIdx}`;
+          toast = `${playerName(turnIdx)} pocketed Queen! Cover next shot.`;
           keepTurn = true;
         }
-      } else if (queenState === 'pending_' + turn) {
-        if (turnPocketed.own > 0 && !turnPocketed.foul) {
-          queenState = 'covered_' + turn;
-          score[turn] += 3;
-          toast = 'Queen covered! +3 bonus!';
+      } else if (queenState === `pending_${turnIdx}`) {
+        if (turnPocketed.valid > 0 && !turnPocketed.foul) {
+          queenState = `covered_${turnIdx}`;
+          scores[turnIdx] += 3;
+          toast = `Queen covered by ${playerName(turnIdx)}! +3`;
         } else {
           returnOneCoinToCenter('queen');
           queenState = 'board';
-          toast = 'Missed cover — Queen returns to center.';
+          toast = 'Missed cover — Queen back to center.';
         }
       }
 
-      // Foul penalty
       if (turnPocketed.foul) {
-        const returned = returnOneCoinToCenter(turn);
-        if (returned) score[turn] = Math.max(0, score[turn] - 1);
+        const retType = isFFA ? null : (turnIdx === 0 ? 'white' : 'black');
+        const returned = returnOneCoinToCenter(retType);
+        if (returned) scores[turnIdx] = Math.max(0, scores[turnIdx] - 1);
         keepTurn = false;
-        toast = returned ? 'Foul! Striker pocketed (-1 coin).' : 'Foul! Striker pocketed.';
-      } else if (turnPocketed.own > 0) {
+        toast = returned ? 'Foul! Striker pocketed (-1 pt).' : 'Foul! Striker pocketed.';
+      } else if (turnPocketed.valid > 0) {
         keepTurn = true;
-        if (!toast) toast = `Nice shot! ${turn === 'white' ? 'White' : 'Black'} shoots again!`;
+        if (!toast) toast = `Nice shot! ${playerName(turnIdx)} goes again!`;
       }
 
-      // Check win
+      // Check game over
       const leftW = coins.filter(c => c.type === 'white' && !c.pocketed).length;
       const leftB = coins.filter(c => c.type === 'black' && !c.pocketed).length;
-      if (leftW === 0 || leftB === 0) {
+      const gameEnded = isFFA ? (leftW === 0 && leftB === 0) : (leftW === 0 || leftB === 0);
+
+      if (gameEnded) {
         phase = 'gameover';
-        const winner = leftW === 0 ? 'White' : 'Black';
-        document.getElementById('win-title').textContent = `${winner} Wins!`;
-        document.getElementById('win-subtitle').textContent = `All ${winner.toLowerCase()} coins cleared.`;
-        document.getElementById('win-s1').textContent = score.white;
-        document.getElementById('win-s2').textContent = score.black;
+        const activeScores = scores.slice(0, playerCount);
+        const maxScore = Math.max(...activeScores);
+        const winners = activeScores.map((s, i) => s === maxScore ? playerName(i) : null).filter(Boolean);
+        document.getElementById('win-title').textContent = winners.length > 1 ? 'Tie Game!' : `${winners[0]} Wins!`;
+        document.getElementById('win-subtitle').textContent = isFFA ? 'All coins cleared!' : 'Victory on the board!';
+        document.getElementById('win-scores').innerHTML = SEATS.slice(0, playerCount).map((s, i) =>
+          `<div class="${s.text}">${playerName(i)}: <span class="text-white">${scores[i]}</span></div>`
+        ).join('');
         document.getElementById('win-overlay').classList.remove('hidden');
         sfx.win();
         updateUI();
         return;
       }
 
-      if (!keepTurn) turn = opp;
+      if (!keepTurn) {
+        turnIdx = (turnIdx + 1) % playerCount;
+      }
       if (toast) showBoardToast(toast);
-      phase = (mode === 'ai' && turn === 'black') ? 'ai_thinking' : 'aim';
+      phase = (mode === 'ai' && turnIdx === 1) ? 'ai_thinking' : 'aim';
       placeStriker(300);
       updateUI();
-
-      if (phase === 'ai_thinking') {
-        aiTimer = setTimeout(runAiTurn, 750);
-      }
+      if (phase === 'ai_thinking') aiTimer = setTimeout(runAiTurn, 750);
     }
 
     // =========================================================================
-    // 5. SMART AI BOT
+    // 5. SMART AI BOT (for vs AI mode)
     // =========================================================================
     function runAiTurn() {
       if (phase !== 'ai_thinking') return;
       const targets = coins.filter(c => !c.pocketed && (c.type === 'black' || (queenState === 'board' && c.type === 'queen')));
       if (!targets.length) { phase = 'aim'; return; }
 
-      let best = null;
-      let bestScore = -1e9;
+      let best = null, bestScore = -1e9;
       for (const c of targets) {
         for (const p of POCKETS) {
           const tdx = p.x - c.x, tdy = p.y - c.y;
           const distCP = Math.hypot(tdx, tdy);
           const nx = tdx / distCP, ny = tdy / distCP;
-          const ghostX = c.x - nx * (COIN_R + STRIKER_R);
-          const ghostY = c.y - ny * (COIN_R + STRIKER_R);
-          const sx = Math.max(BASE_MIN_X, Math.min(BASE_MAX_X, ghostX - nx * 40));
-          const sy = BASE_Y_BLACK;
-          if (ghostY <= sy + 18) continue;
-          const sdx = ghostX - sx, sdy = ghostY - sy;
+          const gx = c.x - nx * (COIN_R + STRIKER_R);
+          const gy = c.y - ny * (COIN_R + STRIKER_R);
+          const sx = Math.max(BASE_MIN, Math.min(BASE_MAX, gx - nx * 40));
+          const sy = BASE_LOW;
+          if (gy <= sy + 18) continue;
+          const sdx = gx - sx, sdy = gy - sy;
           const distSG = Math.hypot(sdx, sdy);
           const dot = (sdx / distSG) * nx + (sdy / distSG) * ny;
           const val = dot * 120 - distCP * 0.25 - distSG * 0.08 + (c.type === 'queen' ? 15 : 0);
-          if (val > bestScore) {
-            bestScore = val;
-            best = { sx, dx: sdx / distSG, dy: sdy / distSG, dist: distSG + distCP };
-          }
+          if (val > bestScore) { bestScore = val; best = { sx, dx: sdx / distSG, dy: sdy / distSG, dist: distSG + distCP }; }
         }
       }
-
       if (!best) {
         const c = targets[0];
-        const sx = 300;
-        const ang = Math.atan2(c.y - BASE_Y_BLACK, c.x - sx);
-        best = { sx, dx: Math.cos(ang), dy: Math.sin(ang), dist: 280 };
+        const a = Math.atan2(c.y - BASE_LOW, c.x - 300);
+        best = { sx: 300, dx: Math.cos(a), dy: Math.sin(a), dist: 280 };
       }
-
       const spread = aiDiff === 'easy' ? 0.14 : (aiDiff === 'medium' ? 0.055 : 0.015);
-      const jitter = (Math.random() - 0.5) * spread;
-      const cos = Math.cos(jitter), sin = Math.sin(jitter);
-      const vxDir = best.dx * cos - best.dy * sin;
-      const vyDir = best.dx * sin + best.dy * cos;
+      const j = (Math.random() - 0.5) * spread;
+      const vxDir = best.dx * Math.cos(j) - best.dy * Math.sin(j);
+      const vyDir = best.dx * Math.sin(j) + best.dy * Math.cos(j);
       const spd = Math.min(MAX_SPEED, Math.max(9.5, 9 + best.dist * 0.02));
-
       placeStriker(best.sx);
       executeShot(vxDir * spd, vyDir * spd, false);
     }
 
     // =========================================================================
-    // 6. RENDERING (Wood board + realistic glossy coins + aim line)
+    // 6. RENDERING (4-side Baselines + Wood Frame + Glossy Coins)
     // =========================================================================
     function drawBoard() {
-      // Outer dark walnut frame
-      const frameGrad = ctx.createLinearGradient(0, 0, SIZE, SIZE);
-      frameGrad.addColorStop(0, '#4a2511');
-      frameGrad.addColorStop(0.5, '#2f1609');
-      frameGrad.addColorStop(1, '#3d1d0c');
-      ctx.fillStyle = frameGrad;
-      ctx.fillRect(0, 0, SIZE, SIZE);
+      const fg = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+      fg.addColorStop(0, '#4a2511'); fg.addColorStop(0.5, '#2f1609'); fg.addColorStop(1, '#3d1d0c');
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, SIZE, SIZE);
 
-      // Subtle inner gold bevel
-      ctx.strokeStyle = 'rgba(217,164,65,0.45)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(217,164,65,0.45)'; ctx.lineWidth = 2;
       ctx.strokeRect(MARGIN - 2, MARGIN - 2, SIZE - MARGIN * 2 + 4, SIZE - MARGIN * 2 + 4);
 
-      // Playing surface (warm maple wood)
       const surf = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 40, SIZE / 2, SIZE / 2, 390);
-      surf.addColorStop(0, '#fae8c8');
-      surf.addColorStop(0.7, '#eed09d');
-      surf.addColorStop(1, '#d8b074');
-      ctx.fillStyle = surf;
-      ctx.fillRect(PLAY_MIN, PLAY_MIN, PLAY_MAX - PLAY_MIN, PLAY_MAX - PLAY_MIN);
+      surf.addColorStop(0, '#fae8c8'); surf.addColorStop(0.7, '#eed09d'); surf.addColorStop(1, '#d8b074');
+      ctx.fillStyle = surf; ctx.fillRect(PLAY_MIN, PLAY_MIN, PLAY_MAX - PLAY_MIN, PLAY_MAX - PLAY_MIN);
 
-      // Subtle wood grain lines
-      ctx.strokeStyle = 'rgba(130, 82, 32, 0.05)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(130, 82, 32, 0.05)'; ctx.lineWidth = 1;
       for (let i = PLAY_MIN; i < PLAY_MAX; i += 14) {
-        ctx.beginPath();
-        ctx.moveTo(PLAY_MIN, i);
-        ctx.lineTo(PLAY_MAX, i + Math.sin(i * 0.05) * 3);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(PLAY_MIN, i); ctx.lineTo(PLAY_MAX, i + Math.sin(i * 0.05) * 3); ctx.stroke();
       }
 
-      // Corner pockets
       for (const p of POCKETS) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
         const pg = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, POCKET_R);
-        pg.addColorStop(0, '#090604');
-        pg.addColorStop(0.8, '#1a110b');
-        pg.addColorStop(1, '#5a3a1e');
-        ctx.fillStyle = pg;
-        ctx.fill();
+        pg.addColorStop(0, '#090604'); pg.addColorStop(0.8, '#1a110b'); pg.addColorStop(1, '#5a3a1e');
+        ctx.fillStyle = pg; ctx.fill();
       }
 
-      // Diagonal arrows
-      ctx.strokeStyle = 'rgba(66, 32, 6, 0.45)';
-      ctx.lineWidth = 1.6;
-      const arrowPairs = [
-        [110, 110, 215, 215], [490, 110, 385, 215],
-        [110, 490, 215, 385], [490, 490, 385, 385]
-      ];
-      for (const [x1, y1, x2, y2] of arrowPairs) {
+      // Diagonals
+      ctx.strokeStyle = 'rgba(66, 32, 6, 0.42)'; ctx.lineWidth = 1.6;
+      for (const [x1, y1, x2, y2] of [[110,110,215,215],[490,110,385,215],[110,490,215,385],[490,490,385,385]]) {
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        // Arrowhead tip near corner
         const a = Math.atan2(y1 - y2, x1 - x2);
         ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x1 - Math.cos(a - 0.5) * 10, y1 - Math.sin(a - 0.5) * 10);
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x1 - Math.cos(a + 0.5) * 10, y1 - Math.sin(a + 0.5) * 10);
+        ctx.moveTo(x1, y1); ctx.lineTo(x1 - Math.cos(a - 0.5) * 10, y1 - Math.sin(a - 0.5) * 10);
+        ctx.moveTo(x1, y1); ctx.lineTo(x1 - Math.cos(a + 0.5) * 10, y1 - Math.sin(a + 0.5) * 10);
         ctx.stroke();
       }
 
-      // Center ornate circles
-      ctx.beginPath();
-      ctx.arc(SIZE / 2, SIZE / 2, 68, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(66, 32, 6, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Center circles
+      ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, 68, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(66, 32, 6, 0.55)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, 62, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(185, 28, 28, 0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, COIN_R + 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.25)'; ctx.fill();
+      ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8; ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(SIZE / 2, SIZE / 2, 62, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(185, 28, 28, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(SIZE / 2, SIZE / 2, COIN_R + 2, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(185, 28, 28, 0.25)';
-      ctx.fill();
-      ctx.strokeStyle = '#991b1b';
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // Baselines (Top & Bottom + subtle Left & Right decorative lines)
-      const drawBaseline = (y, active) => {
-        ctx.strokeStyle = active ? 'rgba(180, 83, 9, 0.85)' : 'rgba(66, 32, 6, 0.45)';
-        ctx.lineWidth = active ? 2 : 1.4;
-        ctx.beginPath(); ctx.moveTo(BASE_MIN_X, y - 13); ctx.lineTo(BASE_MAX_X, y - 13); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(BASE_MIN_X, y + 13); ctx.lineTo(BASE_MAX_X, y + 13); ctx.stroke();
-        for (const ex of [BASE_MIN_X, BASE_MAX_X]) {
-          ctx.beginPath(); ctx.arc(ex, y, 13, 0, Math.PI * 2);
-          ctx.fillStyle = active ? '#dc2626' : '#991b1b';
-          ctx.fill();
-          ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.5; ctx.stroke();
+      // Baselines for active players (highlight current turn's baseline!)
+      for (let i = 0; i < 4; i++) {
+        const s = SEATS[i];
+        const exists = i < playerCount;
+        const active = exists && i === turnIdx && phase === 'aim';
+        ctx.strokeStyle = active ? s.color : (exists ? 'rgba(66, 32, 6, 0.45)' : 'rgba(66, 32, 6, 0.16)');
+        ctx.lineWidth = active ? 2.6 : 1.3;
+        if (s.axis === 'x') {
+          ctx.beginPath(); ctx.moveTo(BASE_MIN, s.fixed - 13); ctx.lineTo(BASE_MAX, s.fixed - 13); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(BASE_MIN, s.fixed + 13); ctx.lineTo(BASE_MAX, s.fixed + 13); ctx.stroke();
+          for (const ex of [BASE_MIN, BASE_MAX]) {
+            ctx.beginPath(); ctx.arc(ex, s.fixed, 13, 0, Math.PI * 2);
+            ctx.fillStyle = active ? s.color : '#991b1b'; ctx.fill();
+            ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.4; ctx.stroke();
+          }
+        } else {
+          ctx.beginPath(); ctx.moveTo(s.fixed - 13, BASE_MIN); ctx.lineTo(s.fixed - 13, BASE_MAX); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(s.fixed + 13, BASE_MIN); ctx.lineTo(s.fixed + 13, BASE_MAX); ctx.stroke();
+          for (const ey of [BASE_MIN, BASE_MAX]) {
+            ctx.beginPath(); ctx.arc(s.fixed, ey, 13, 0, Math.PI * 2);
+            ctx.fillStyle = active ? s.color : '#991b1b'; ctx.fill();
+            ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.4; ctx.stroke();
+          }
         }
-      };
-      drawBaseline(BASE_Y_WHITE, turn === 'white' && phase === 'aim');
-      drawBaseline(BASE_Y_BLACK, turn === 'black' && phase === 'aim');
+      }
     }
 
     function drawCoin(b) {
       ctx.save();
-      // Drop shadow
-      ctx.beginPath();
-      ctx.arc(b.x + 1.5, b.y + 2.5, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x + 1.5, b.y + 2.5, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
 
       const g = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1, b.x, b.y, b.r);
       if (b.type === 'white') {
@@ -802,27 +792,18 @@
         g.addColorStop(0, '#fb7185'); g.addColorStop(0.55, '#dc2626'); g.addColorStop(1, '#7f1d1d');
         ctx.strokeStyle = '#450a0a';
       } else {
-        // Striker
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.65, '#fef3c7'); g.addColorStop(1, '#b45309');
+        const sColor = activeSeat().color;
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.68, '#fef3c7'); g.addColorStop(1, sColor);
         ctx.strokeStyle = '#78350f';
       }
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.lineWidth = b.type === 'striker' ? 2 : 1.3;
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = b.type === 'striker' ? 2.2 : 1.3; ctx.stroke();
 
-      // Engraved inner rings
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r * 0.62, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.62, 0, Math.PI * 2);
       ctx.strokeStyle = b.type === 'black' ? 'rgba(255,255,255,0.2)' : 'rgba(120,53,15,0.32)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r * 0.28, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.28, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
 
@@ -831,65 +812,44 @@
       const ratio = Math.min(1, drag.power / MAX_PULL);
       const nx = drag.dx / drag.power, ny = drag.dy / drag.power;
       const rayLen = 85 + ratio * 220;
-
       ctx.save();
-      // Pull-back tension line
-      ctx.beginPath();
-      ctx.moveTo(striker.x, striker.y);
+      ctx.beginPath(); ctx.moveTo(striker.x, striker.y);
       ctx.lineTo(striker.x - nx * drag.power * 0.7, striker.y - ny * drag.power * 0.7);
-      ctx.strokeStyle = 'rgba(220, 38, 38, 0.75)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.75)'; ctx.lineWidth = 3; ctx.stroke();
 
-      // Forward dotted aim line
       ctx.setLineDash([7, 7]);
-      ctx.beginPath();
-      ctx.moveTo(striker.x + nx * striker.r, striker.y + ny * striker.r);
+      ctx.beginPath(); ctx.moveTo(striker.x + nx * striker.r, striker.y + ny * striker.r);
       ctx.lineTo(striker.x + nx * rayLen, striker.y + ny * rayLen);
-      ctx.strokeStyle = `rgba(17, 24, 39, ${0.45 + ratio * 0.45})`;
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
+      ctx.strokeStyle = `rgba(17, 24, 39, ${0.45 + ratio * 0.45})`; ctx.lineWidth = 2.6; ctx.stroke();
       ctx.setLineDash([]);
 
-      // Power ring around striker
       ctx.beginPath();
       ctx.arc(striker.x, striker.y, striker.r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
       ctx.strokeStyle = ratio > 0.75 ? '#dc2626' : (ratio > 0.4 ? '#d97706' : '#16a34a');
-      ctx.lineWidth = 4;
-      ctx.stroke();
+      ctx.lineWidth = 4; ctx.stroke();
       ctx.restore();
     }
 
     function render() {
       ctx.clearRect(0, 0, SIZE, SIZE);
       drawBoard();
-
-      // Pocket sink animations
       pocketAnims = pocketAnims.filter(a => a.t < 1);
       for (const a of pocketAnims) {
         a.t += 0.08;
-        ctx.save();
-        ctx.globalAlpha = 1 - a.t;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r * (1 - a.t * 0.6), 0, Math.PI * 2);
+        ctx.save(); ctx.globalAlpha = 1 - a.t;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r * (1 - a.t * 0.6), 0, Math.PI * 2);
         ctx.fillStyle = a.type === 'queen' ? '#dc2626' : (a.type === 'white' ? '#fff8e7' : '#222');
-        ctx.fill();
-        ctx.restore();
+        ctx.fill(); ctx.restore();
       }
-
       for (const c of coins) if (!c.pocketed) drawCoin(c);
       if (striker && !striker.pocketed) drawCoin(striker);
       drawAimOverlay();
     }
 
-    function loop() {
-      stepPhysics();
-      render();
-      requestAnimationFrame(loop);
-    }
+    function loop() { stepPhysics(); render(); requestAnimationFrame(loop); }
 
     // =========================================================================
-    // 7. INPUT HANDLING (Mouse + Touch + Slider + Keyboard)
+    // 7. INPUT HANDLING
     // =========================================================================
     function getBoardCoords(e) {
       const rect = canvas.getBoundingClientRect();
@@ -904,11 +864,7 @@
       if (!canLocalControl() || !striker) return;
       ensureAudio();
       const pt = getBoardCoords(e);
-      drag.active = true;
-      drag.startX = pt.x;
-      drag.startY = pt.y;
-      drag.curX = pt.x;
-      drag.curY = pt.y;
+      drag.active = true; drag.startX = pt.x; drag.startY = pt.y;
       drag.dx = 0; drag.dy = 0; drag.power = 0;
     }
 
@@ -916,9 +872,7 @@
       if (!drag.active || !striker) return;
       e.preventDefault();
       const pt = getBoardCoords(e);
-      // Pull opposite from pointer relative to start (or striker)
-      let rawDx = drag.startX - pt.x;
-      let rawDy = drag.startY - pt.y;
+      const rawDx = drag.startX - pt.x, rawDy = drag.startY - pt.y;
       const dist = Math.hypot(rawDx, rawDy);
       const clamped = Math.min(MAX_PULL, dist);
       drag.power = clamped;
@@ -933,9 +887,7 @@
       document.getElementById('power-readout').textContent = 'Pull to aim';
       if (pwr >= 10) {
         const speed = (pwr / MAX_PULL) * MAX_SPEED;
-        const vx = (drag.dx / pwr) * speed;
-        const vy = (drag.dy / pwr) * speed;
-        executeShot(vx, vy, true);
+        executeShot((drag.dx / pwr) * speed, (drag.dy / pwr) * speed, true);
       } else {
         drag.active = false;
       }
@@ -950,22 +902,24 @@
 
     slider.addEventListener('input', () => {
       if (!canLocalControl() || !striker) return;
-      placeStriker(Number(slider.value));
-      if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', sx: striker.x });
+      const val = Number(slider.value);
+      placeStriker(val);
+      if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', pos: val });
     });
 
     document.addEventListener('keydown', e => {
       if (!canLocalControl() || !striker) return;
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        placeStriker(striker.x - 10);
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        placeStriker(striker.x + 10);
+      const seat = activeSeat();
+      const cur = seat.axis === 'x' ? striker.x : striker.y;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        placeStriker(cur - 10);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        placeStriker(cur + 10);
       } else if (e.key === 'r' || e.key === 'R') {
         resetGame(true);
       }
     });
 
-    // Resize crisp canvas
     function sizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = SIZE * dpr;
@@ -975,7 +929,6 @@
     window.addEventListener('resize', sizeCanvas);
     sizeCanvas();
 
-    // UI Controls
     document.getElementById('btn-new').addEventListener('click', () => resetGame(true));
     document.getElementById('btn-play-again').addEventListener('click', () => resetGame(true));
     document.getElementById('btn-rules').addEventListener('click', () => document.getElementById('rules-modal').classList.remove('hidden'));
@@ -983,26 +936,21 @@
     document.getElementById('rules-modal').addEventListener('click', e => {
       if (e.target.id === 'rules-modal') e.target.classList.add('hidden');
     });
-
     document.getElementById('btn-mute').addEventListener('click', () => {
-      ensureAudio();
-      userMuted = !userMuted;
+      ensureAudio(); userMuted = !userMuted;
       document.getElementById('btn-mute').innerHTML = `<i data-lucide="${userMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>`;
       lucide.createIcons();
     });
-
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         mode = btn.getAttribute('data-mode');
-        resetGame(false);
+        resetGame(mode === 'room');
       });
     });
-    document.getElementById('ai-diff').addEventListener('change', e => {
-      aiDiff = e.target.value;
-    });
+    document.getElementById('ai-diff').addEventListener('change', e => { aiDiff = e.target.value; });
 
     // =========================================================================
-    // 8. REGISTER FREE4TALK MESSAGE HANDLER & SEND READY
+    // 8. FREE4TALK MESSAGE HANDLER & READY HANDSHAKE
     // =========================================================================
     window.addEventListener('message', (event) => {
       if (event.source !== window.parent) return;
@@ -1025,27 +973,27 @@
         updateUI();
       } else if (cmd === 'DISPLAY_MODE') {
         F4T.displayMode = data;
-        // Per Free4Talk protocol: mute audio when MINIMIZED
         systemMuted = (data === 'MINIMIZED');
       } else if (cmd === 'MESSAGE' && data) {
         try {
           const payload = typeof data === 'string' ? JSON.parse(data) : data;
           if (payload.type === 'SLIDE' && phase === 'aim') {
-            placeStriker(payload.sx);
+            placeStriker(payload.pos);
           } else if (payload.type === 'SHOT' && phase === 'aim') {
-            placeStriker(payload.sx);
+            if (typeof payload.turn === 'number') turnIdx = payload.turn;
+            if (striker) { striker.x = payload.sx; striker.y = payload.sy; }
             executeShot(payload.vx, payload.vy, false);
           } else if (payload.type === 'RESET') {
-            resetGame(false);
+            mode = 'room';
+            resetGame(false, payload.count || Math.max(2, Math.min(4, F4T.participants.length)));
           }
         } catch (e) {}
       }
     });
 
-    // Send READY immediately after registering listener!
+    // Notify Free4Talk immediately after listener registration
     F4T.sendReady();
 
-    // Boot
     lucide.createIcons();
     resetGame(false);
     loop();
