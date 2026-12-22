@@ -249,6 +249,7 @@
     // =========================================================================
     const F4T = {
       connected: false,
+      ready: false,
       me: { id: '', role: '' },
       participants: [],
       displayMode: 'NORMAL',
@@ -260,11 +261,19 @@
         }
       },
       sendReady() { this.post({ cmd: 'READY' }); },
-      sendRoom(payload) {
+      sendRoom(payload, protocol = 'TCP', targetId = null) {
         if (!this.connected) return;
-        const others = this.participants.filter(p => p.id !== this.me.id).map(p => p.id);
-        if (!others.length) return;
-        this.post({ cmd: 'MESSAGE', protocol: 'TCP', to: others.join('|'), data: JSON.stringify(payload) });
+        const toIds = targetId
+          ? [targetId].filter(id => id && id !== this.me.id)
+          : this.participants.filter(p => p.id !== this.me.id).map(p => p.id);
+        if (!toIds.length) return;
+        this.post({ cmd: 'MESSAGE', protocol, to: toIds.join('|'), data: payload });
+      },
+      getOwner() {
+        return getOrderedParticipants()[0] || null;
+      },
+      isOwner() {
+        return this.me.role === 'OWNER' || (this.getMySeatIndex() === 0 && this.participants.length > 0);
       },
       getMySeatIndex() {
         if (!this.participants.length || !this.me.id) return this.me.role === 'GUEST' ? 1 : 0;
@@ -287,17 +296,45 @@
     function nameIframeHTML(id, color = '#fef3c7', fs = '11px') {
       return `<iframe src="${makeProfileUrl('name', id, { fontFamily: 'Inter,sans-serif', fontSize: fs, fontWeight: '700', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '15px' })}" sandbox="allow-scripts allow-same-origin" scrolling="no" title="Name" style="width:100%;height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:block;"></iframe>`;
     }
+    function inlineNameIframeHTML(id, color = '#1c1917', fs = '11px', maxW = '92px') {
+      return `<iframe src="${makeProfileUrl('name', id, { fontFamily: 'Inter,sans-serif', fontSize: fs, fontWeight: '800', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '15px' })}" sandbox="allow-scripts allow-same-origin" scrolling="no" title="Player Name" style="width:${maxW};max-width:${maxW};height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:inline-block;vertical-align:middle;flex-shrink:1;"></iframe>`;
+    }
+    const _uiKeys = { bar: '', sb: '', turn: '', queen: '', role: '' };
     function renderParticipantsStrip() {
       const bar = document.getElementById('f4t-participants-bar');
-      if (!F4T.connected || !F4T.participants.length) { bar.classList.add('hidden'); return; }
+      if (!F4T.connected || !F4T.participants.length) { bar.classList.add('hidden'); _uiKeys.bar = ''; return; }
+      const ordered = getOrderedParticipants();
+      const key = ordered.map(p => `${p.id}:${p.role}`).join('|');
       bar.classList.remove('hidden');
-      bar.innerHTML = getOrderedParticipants().map((p, idx) => {
+      if (_uiKeys.bar === key) return;
+      _uiKeys.bar = key;
+      bar.innerHTML = ordered.map((p, idx) => {
         const ring = SEATS[idx] ? SEATS[idx].ring : 'border-white/20';
         return `<div class="shrink-0 inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white/10 border ${ring}" style="max-width:118px;">
           ${avatarIframeHTML(p.id, 18)}
           <div style="width:70px;">${nameIframeHTML(p.id, '#ffffff', '10px')}</div>
         </div>`;
       }).join('');
+    }
+    function renderWinOverlay() {
+      const act = scores.slice(0, playerCount), maxS = Math.max(...act);
+      const winIdxs = act.map((sc, i) => sc === maxS ? i : -1).filter(i => i >= 0);
+      const orderedRoom = (mode === 'room' && F4T.connected) ? getOrderedParticipants() : [];
+      const titleEl = document.getElementById('win-title');
+      if (winIdxs.length > 1) {
+        titleEl.textContent = 'Tie Game!';
+      } else if (orderedRoom[winIdxs[0]]) {
+        const wp = orderedRoom[winIdxs[0]];
+        titleEl.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${avatarIframeHTML(wp.id, 24)}${inlineNameIframeHTML(wp.id, '#fde68a', '17px', '150px')}<span>Wins!</span></span>`;
+      } else {
+        titleEl.textContent = `${playerName(winIdxs[0])} Wins!`;
+      }
+      document.getElementById('win-scores').innerHTML = SEATS.slice(0, playerCount).map((st, i) => {
+        const rp = orderedRoom[i];
+        const nm = rp ? `<span class="inline-flex items-center gap-1">${avatarIframeHTML(rp.id, 16)}${inlineNameIframeHTML(rp.id, st.color, '11px', '78px')}</span>` : `<span class="${st.text}">${escapeHTML(playerName(i))}</span>`;
+        return `<div class="inline-flex items-center gap-1">${nm}: <span class="text-white">${scores[i]}</span></div>`;
+      }).join('');
+      document.getElementById('win-overlay').classList.remove('hidden');
     }
 
     // =========================================================================
@@ -376,7 +413,51 @@
     let turnPocketed = { valid: 0, queen: false, foul: false };
     let pocketAnims = [];
     let drag = { active: false, startX: 0, startY: 0, dx: 0, dy: 0, power: 0 };
-    let aiTimer = null, lastClack = 0;
+    let remoteDrag = { active: false, dx: 0, dy: 0, power: 0 };
+    let aiTimer = null, lastClack = 0, lastUdpSlide = 0, lastUdpAim = 0, lastShotByMe = false, hasAutoJoinedRoom = false;
+
+    function compactCoins() {
+      return coins.map(c => ({ id: c.id, type: c.type, x: Math.round(c.x * 100) / 100, y: Math.round(c.y * 100) / 100, pocketed: !!c.pocketed }));
+    }
+    function applyCoins(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      coins = list.map(c => ({ id: c.id, type: c.type, x: Number(c.x), y: Number(c.y), vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: !!c.pocketed }));
+    }
+    function makeStateSnapshot() {
+      return {
+        type: 'STATE',
+        playerCount,
+        isFFA,
+        turnIdx,
+        phase: phase === 'moving' ? 'aim' : phase,
+        scores: scores.slice(0, 4),
+        queenState,
+        coins: compactCoins(),
+        strikerPos: striker ? (activeSeat().axis === 'x' ? striker.x : striker.y) : 300
+      };
+    }
+    function applyStateSnapshot(p) {
+      if (!p || typeof p !== 'object') return;
+      clearTimeout(aiTimer);
+      mode = 'room';
+      if (typeof p.playerCount === 'number') playerCount = Math.max(2, Math.min(4, p.playerCount));
+      isFFA = typeof p.isFFA === 'boolean' ? p.isFFA : (playerCount >= 3);
+      if (Array.isArray(p.coins)) applyCoins(p.coins);
+      if (Array.isArray(p.scores)) scores = [0,1,2,3].map(i => Number(p.scores[i] || 0));
+      if (typeof p.queenState === 'string') queenState = p.queenState;
+      if (typeof p.turnIdx === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turnIdx));
+      phase = p.phase === 'gameover' ? 'gameover' : 'aim';
+      remoteDrag.active = false;
+      drag.active = false;
+      pocketAnims = [];
+      placeStriker(typeof p.strikerPos === 'number' ? p.strikerPos : 300);
+      if (phase === 'gameover') {
+        renderWinOverlay();
+      } else {
+        document.getElementById('win-overlay').classList.add('hidden');
+      }
+      updateUI();
+    }
 
     const DEFAULT_NAMES = ['', '', '', ''];
     let customNames = [...DEFAULT_NAMES];
@@ -459,11 +540,15 @@
       coins = createInitialCoins(); pocketAnims = [];
       scores = [0, 0, 0, 0]; queenState = 'board'; turnIdx = 0; phase = 'aim';
       turnPocketed = { valid: 0, queen: false, foul: false }; drag.active = false;
+      remoteDrag.active = false;
       placeStriker(300);
       document.getElementById('win-overlay').classList.add('hidden');
       updateUI();
       showBoardToast(isFFA ? `${playerCount}P Free-for-All! ${playerName(0)} starts` : `New Match! ${playerName(0)} breaks`);
-      if (broadcast && mode === 'room') F4T.sendRoom({ type: 'RESET', count: playerCount });
+      if (broadcast && mode === 'room') {
+        F4T.sendRoom({ type: 'RESET', count: playerCount }, 'TCP');
+        F4T.sendRoom(makeStateSnapshot(), 'TCP');
+      }
     }
 
     function showBoardToast(msg) {
@@ -487,32 +572,65 @@
       const leftB = coins.filter(c => c.type === 'black' && !c.pocketed).length;
       const orderedRoom = (mode === 'room' && F4T.connected) ? getOrderedParticipants() : [];
 
-      sb.innerHTML = SEATS.slice(0, playerCount).map((s, idx) => {
-        const active = turnIdx === idx && phase !== 'gameover';
-        const sub = isFFA ? s.side : (idx === 0 ? `${leftW} left` : `${leftB} left`);
-        const roomP = orderedRoom[idx];
-        const av = roomP ? avatarIframeHTML(roomP.id, 22) : `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}"></span>`;
-        const nm = roomP ? nameIframeHTML(roomP.id, s.color, '10px') : `<div class="text-[10px] font-bold truncate ${s.text}">${escapeHTML(playerName(idx))}</div>`;
-        const clickable = mode !== 'room' ? 'cursor-pointer hover:bg-white/10' : '';
-        return `<div data-edit-names="${mode !== 'room' ? '1' : '0'}" title="${mode !== 'room' ? 'Click to edit player names' : ''}" class="rounded-xl px-2 py-1.5 border-2 flex items-center gap-1.5 min-w-0 transition-all ${clickable} ${active ? `bg-white/15 ${s.ring} shadow` : 'bg-white/5 border-white/10 opacity-75'}">
-          ${av}
-          <div class="min-w-0 flex-1">${nm}
-            <div class="flex items-baseline gap-1 leading-none mt-0.5"><span class="text-sm font-extrabold tabular-nums">${scores[idx]}</span><span class="text-[9px] text-amber-200/70 uppercase">${sub}</span></div>
-          </div>
-        </div>`;
-      }).join('');
+      const sbKey = [mode, playerCount, turnIdx, phase, leftW, leftB, scores.join(','), customNames.join('|'), orderedRoom.map(p => p.id).join('|')].join('::');
+      if (_uiKeys.sb !== sbKey) {
+        _uiKeys.sb = sbKey;
+        sb.innerHTML = SEATS.slice(0, playerCount).map((s, idx) => {
+          const active = turnIdx === idx && phase !== 'gameover';
+          const sub = isFFA ? s.side : (idx === 0 ? `${leftW} left` : `${leftB} left`);
+          const roomP = orderedRoom[idx];
+          const av = roomP ? avatarIframeHTML(roomP.id, 22) : `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}"></span>`;
+          const nm = roomP ? nameIframeHTML(roomP.id, s.color, '10px') : `<div class="text-[10px] font-bold truncate ${s.text}">${escapeHTML(playerName(idx))}</div>`;
+          const turnBadge = active ? `<span class="ml-auto px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 text-[8px] font-black uppercase tracking-wider shrink-0">Turn</span>` : '';
+          const clickable = mode !== 'room' ? 'cursor-pointer hover:bg-white/10' : '';
+          return `<div data-edit-names="${mode !== 'room' ? '1' : '0'}" title="${mode !== 'room' ? 'Click to edit player names' : ''}" class="rounded-xl px-2 py-1.5 border-2 flex items-center gap-1.5 min-w-0 transition-all ${clickable} ${active ? `bg-white/15 ${s.ring} shadow` : 'bg-white/5 border-white/10 opacity-75'}">
+            ${av}
+            <div class="min-w-0 flex-1">${nm}
+              <div class="flex items-center gap-1 leading-none mt-0.5"><span class="text-sm font-extrabold tabular-nums">${scores[idx]}</span><span class="text-[9px] text-amber-200/70 uppercase">${sub}</span>${turnBadge}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
       renderParticipantsStrip();
 
       const seat = activeSeat();
       const tPill = document.getElementById('turn-pill');
-      tPill.textContent = phase === 'ai_thinking' ? 'AI Aiming…' : `${playerName(turnIdx)}'s Turn`;
+      const activeRoomP = orderedRoom[turnIdx];
+      const turnKey = `${mode}:${turnIdx}:${phase}:${activeRoomP ? activeRoomP.id : ''}:${playerName(turnIdx)}`;
       tPill.style.background = seat.color;
+      if (_uiKeys.turn !== turnKey) {
+        _uiKeys.turn = turnKey;
+        if (phase === 'ai_thinking') {
+          tPill.textContent = 'AI Aiming…';
+        } else if (activeRoomP) {
+          const isMeTurn = F4T.me && F4T.me.id && activeRoomP.id === F4T.me.id;
+          tPill.innerHTML = `<span class="inline-flex items-center gap-1 min-w-0">${avatarIframeHTML(activeRoomP.id, 16)}${inlineNameIframeHTML(activeRoomP.id, '#1c1917', '11px', '96px')}<span class="shrink-0">${isMeTurn ? '· Your Turn!' : '· Turn'}</span></span>`;
+        } else {
+          tPill.textContent = `${playerName(turnIdx)}'s Turn`;
+        }
+      }
       document.getElementById('coins-left-pill').textContent = `${leftW + leftB} left`;
 
-      let qText = 'Queen: Board';
-      if (queenState.startsWith('pending_')) qText = `Cover Queen: ${playerName(Number(queenState.split('_')[1]))}!`;
-      else if (queenState.startsWith('covered_')) qText = `Queen: ${playerName(Number(queenState.split('_')[1]))} (+3)`;
-      document.getElementById('queen-pill').textContent = qText;
+      const qEl = document.getElementById('queen-pill');
+      const qKey = `${queenState}:${mode}:${orderedRoom.map(p => p.id).join('|')}`;
+      if (_uiKeys.queen !== qKey) {
+        _uiKeys.queen = qKey;
+        if (queenState.startsWith('pending_')) {
+          const qi = Number(queenState.split('_')[1]);
+          const qp = orderedRoom[qi];
+          qEl.innerHTML = qp
+            ? `<span class="inline-flex items-center gap-1">Cover Queen: ${inlineNameIframeHTML(qp.id, '#fda4af', '10px', '72px')}</span>`
+            : `Cover Queen: ${escapeHTML(playerName(qi))}!`;
+        } else if (queenState.startsWith('covered_')) {
+          const qi = Number(queenState.split('_')[1]);
+          const qp = orderedRoom[qi];
+          qEl.innerHTML = qp
+            ? `<span class="inline-flex items-center gap-1">Queen: ${inlineNameIframeHTML(qp.id, '#fda4af', '10px', '72px')} (+3)</span>`
+            : `Queen: ${escapeHTML(playerName(qi))} (+3)`;
+        } else {
+          qEl.textContent = 'Queen: Board';
+        }
+      }
 
       const roomBtn = document.getElementById('btn-mode-room');
       const grid = document.getElementById('mode-grid');
@@ -527,9 +645,26 @@
       const rp = document.getElementById('room-role-pill');
       if (mode === 'room' && F4T.connected) {
         const my = F4T.getMySeatIndex();
+        const roleKey = `${my}:${turnIdx}:${phase}:${activeRoomP ? activeRoomP.id : ''}:${F4T.participants.length}`;
         rp.classList.remove('hidden');
-        rp.textContent = my >= 0 && my < 4 ? `You: P${my + 1} (${F4T.participants.length}/4)` : `Spectator`;
-      } else rp.classList.add('hidden');
+        if (_uiKeys.role !== roleKey) {
+          _uiKeys.role = roleKey;
+          if (my >= 0 && my < 4) {
+            if (turnIdx === my && phase === 'aim') {
+              rp.innerHTML = `<span class="text-emerald-300 font-extrabold">Your turn — flick!</span>`;
+            } else if (activeRoomP) {
+              rp.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-200/85">Waiting: ${inlineNameIframeHTML(activeRoomP.id, '#fde68a', '10px', '64px')}</span>`;
+            } else {
+              rp.textContent = `Room (${F4T.participants.length}/4)`;
+            }
+          } else {
+            rp.textContent = `Spectator (${F4T.participants.length})`;
+          }
+        }
+      } else {
+        rp.classList.add('hidden');
+        _uiKeys.role = '';
+      }
 
       document.getElementById('slider-label').textContent = seat.axis === 'x' ? 'Slide' : 'Up/Dn';
       slider.disabled = !canLocalControl();
@@ -556,9 +691,12 @@
       if (!striker || phase === 'gameover') return;
       ensureAudio(); striker.vx = vx; striker.vy = vy;
       turnPocketed = { valid: 0, queen: false, foul: false };
-      phase = 'moving'; drag.active = false;
+      phase = 'moving'; drag.active = false; remoteDrag.active = false;
+      lastShotByMe = broadcast;
       sfx.flick(Math.min(1, Math.hypot(vx, vy) / MAX_SPEED));
-      if (broadcast && mode === 'room') F4T.sendRoom({ type: 'SHOT', turn: turnIdx, sx: striker.x, sy: striker.y, vx, vy });
+      if (broadcast && mode === 'room') {
+        F4T.sendRoom({ type: 'SHOT', turn: turnIdx, sx: striker.x, sy: striker.y, vx, vy, coins: compactCoins() }, 'TCP');
+      }
       updateUI();
     }
 
@@ -640,17 +778,16 @@
       const lb = coins.filter(c => c.type === 'black' && !c.pocketed).length;
       if (isFFA ? (lw === 0 && lb === 0) : (lw === 0 || lb === 0)) {
         phase = 'gameover';
-        const act = scores.slice(0, playerCount), maxS = Math.max(...act);
-        const winners = act.map((s, i) => s === maxS ? playerName(i) : null).filter(Boolean);
-        document.getElementById('win-title').textContent = winners.length > 1 ? 'Tie Game!' : `${winners[0]} Wins!`;
-        document.getElementById('win-scores').innerHTML = SEATS.slice(0, playerCount).map((s, i) => `<div class="${s.text}">${escapeHTML(playerName(i))}: <span class="text-white">${scores[i]}</span></div>`).join('');
-        document.getElementById('win-overlay').classList.remove('hidden');
-        sfx.win(); updateUI(); return;
+        renderWinOverlay();
+        sfx.win(); updateUI();
+        if (mode === 'room' && (lastShotByMe || F4T.isOwner())) F4T.sendRoom(makeStateSnapshot(), 'TCP');
+        return;
       }
       if (!keep) turnIdx = (turnIdx + 1) % playerCount;
       if (toast) showBoardToast(toast);
       phase = (mode === 'ai' && turnIdx === 1) ? 'ai_thinking' : 'aim';
       placeStriker(300); updateUI();
+      if (mode === 'room' && (lastShotByMe || F4T.isOwner())) F4T.sendRoom(makeStateSnapshot(), 'TCP');
       if (phase === 'ai_thinking') aiTimer = setTimeout(runAiTurn, 750);
     }
 
@@ -760,11 +897,12 @@
     }
 
     function drawAimOverlay() {
-      if (!drag.active || !striker || drag.power < 8) return;
-      const ratio = Math.min(1, drag.power / MAX_PULL), nx = drag.dx / drag.power, ny = drag.dy / drag.power;
+      const aim = drag.active ? drag : (remoteDrag.active ? remoteDrag : null);
+      if (!aim || !striker || aim.power < 8) return;
+      const ratio = Math.min(1, aim.power / MAX_PULL), nx = aim.dx / aim.power, ny = aim.dy / aim.power;
       ctx.save();
       ctx.beginPath(); ctx.moveTo(striker.x, striker.y);
-      ctx.lineTo(striker.x - nx * drag.power * 0.7, striker.y - ny * drag.power * 0.7);
+      ctx.lineTo(striker.x - nx * aim.power * 0.7, striker.y - ny * aim.power * 0.7);
       ctx.strokeStyle = 'rgba(220, 38, 38, 0.75)'; ctx.lineWidth = 3; ctx.stroke();
       ctx.setLineDash([7, 7]);
       ctx.beginPath(); ctx.moveTo(striker.x + nx * striker.r, striker.y + ny * striker.r);
@@ -811,12 +949,22 @@
       const rdx = drag.startX - pt.x, rdy = drag.startY - pt.y, d = Math.hypot(rdx, rdy), c = Math.min(MAX_PULL, d);
       drag.power = c; drag.dx = d > 0 ? (rdx / d) * c : 0; drag.dy = d > 0 ? (rdy / d) * c : 0;
       document.getElementById('power-readout').textContent = `${Math.round((c / MAX_PULL) * 100)}%`;
+      if (mode === 'room') {
+        const now = performance.now();
+        if (now - lastUdpAim > 45) {
+          lastUdpAim = now;
+          F4T.sendRoom({ type: 'AIM', active: true, dx: drag.dx, dy: drag.dy, power: drag.power, turn: turnIdx }, 'UDP');
+        }
+      }
     }
     function onPointerUp() {
       if (!drag.active || !striker) return;
       const p = drag.power; document.getElementById('power-readout').textContent = 'Aim';
       if (p >= 10) { const s = (p / MAX_PULL) * MAX_SPEED; executeShot((drag.dx / p) * s, (drag.dy / p) * s, true); }
-      else drag.active = false;
+      else {
+        drag.active = false;
+        if (mode === 'room') F4T.sendRoom({ type: 'AIM', active: false, turn: turnIdx }, 'UDP');
+      }
     }
     canvas.addEventListener('mousedown', onPointerDown);
     window.addEventListener('mousemove', onPointerMove);
@@ -828,14 +976,24 @@
     slider.addEventListener('input', () => {
       if (!canLocalControl() || !striker) return;
       const v = Number(slider.value); placeStriker(v);
-      if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', pos: v });
+      if (mode === 'room') {
+        const now = performance.now();
+        if (now - lastUdpSlide > 40) {
+          lastUdpSlide = now;
+          F4T.sendRoom({ type: 'SLIDE', pos: v, turn: turnIdx }, 'UDP');
+        }
+      }
+    });
+    slider.addEventListener('change', () => {
+      if (!canLocalControl() || !striker || mode !== 'room') return;
+      F4T.sendRoom({ type: 'SLIDE', pos: Number(slider.value), turn: turnIdx }, 'TCP');
     });
 
     document.addEventListener('keydown', e => {
       if (!canLocalControl() || !striker) return;
       const cur = activeSeat().axis === 'x' ? striker.x : striker.y;
-      if (['ArrowLeft','a','A','ArrowUp','w','W'].includes(e.key)) placeStriker(cur - 10);
-      else if (['ArrowRight','d','D','ArrowDown','s','S'].includes(e.key)) placeStriker(cur + 10);
+      if (['ArrowLeft','a','A','ArrowUp','w','W'].includes(e.key)) { placeStriker(cur - 10); if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', pos: activeSeat().axis === 'x' ? striker.x : striker.y, turn: turnIdx }, 'UDP'); }
+      else if (['ArrowRight','d','D','ArrowDown','s','S'].includes(e.key)) { placeStriker(cur + 10); if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', pos: activeSeat().axis === 'x' ? striker.x : striker.y, turn: turnIdx }, 'UDP'); }
       else if (e.key === 'r' || e.key === 'R') resetGame(true);
     });
 
@@ -895,7 +1053,17 @@
       lucide.createIcons(); sizeCanvas();
     });
     document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => { mode = btn.getAttribute('data-mode'); resetGame(mode === 'room'); });
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-mode');
+        mode = next;
+        if (next === 'room' && F4T.connected && !F4T.isOwner()) {
+          const owner = F4T.getOwner();
+          if (owner) F4T.sendRoom({ type: 'REQUEST_STATE' }, 'TCP', owner.id);
+          updateUI();
+        } else {
+          resetGame(next === 'room');
+        }
+      });
     });
     document.getElementById('ai-diff').addEventListener('change', e => { aiDiff = e.target.value; });
 
@@ -912,22 +1080,71 @@
         document.getElementById('btn-mode-room').classList.remove('hidden');
         updateUI();
       } else if (msg.cmd === 'PARTICIPANT_LIST' && Array.isArray(msg.data)) {
+        const prevLen = F4T.participants.length;
         F4T.participants = msg.data;
-        if (msg.data.length >= 2) document.getElementById('btn-mode-room').classList.remove('hidden');
+        if (msg.data.length >= 1) document.getElementById('btn-mode-room').classList.remove('hidden');
+        if (msg.data.length >= 2 && !hasAutoJoinedRoom && coins.every(c => !c.pocketed)) {
+          hasAutoJoinedRoom = true;
+          mode = 'room';
+          playerCount = Math.max(2, Math.min(4, msg.data.length));
+          isFFA = playerCount >= 3;
+          placeStriker(300);
+          showBoardToast(`Room Sync live (${playerCount}P)!`);
+        }
+        if (mode === 'room' && F4T.isOwner() && msg.data.length > prevLen && prevLen > 0) {
+          setTimeout(() => F4T.sendRoom(makeStateSnapshot(), 'TCP'), 300);
+        }
         updateUI();
       } else if (msg.cmd === 'DISPLAY_MODE') {
         F4T.displayMode = msg.data;
         systemMuted = (msg.data === 'MINIMIZED');
+      } else if (msg.cmd === 'READY') {
+        F4T.ready = true;
+        if (F4T.participants.length >= 2 && mode !== 'room' && coins.every(c => !c.pocketed)) {
+          hasAutoJoinedRoom = true;
+          mode = 'room';
+          playerCount = Math.max(2, Math.min(4, F4T.participants.length));
+          isFFA = playerCount >= 3;
+        }
+        if (F4T.connected && !F4T.isOwner()) {
+          const owner = F4T.getOwner();
+          if (owner) F4T.sendRoom({ type: 'REQUEST_STATE' }, 'TCP', owner.id);
+        }
+        updateUI();
       } else if (msg.cmd === 'MESSAGE' && msg.data) {
         try {
           const p = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data;
-          if (p.type === 'SLIDE' && phase === 'aim') placeStriker(p.pos);
-          else if (p.type === 'SHOT' && phase === 'aim') {
-            if (typeof p.turn === 'number') turnIdx = p.turn;
+          if (!p || typeof p !== 'object') return;
+          if (p.type === 'REQUEST_STATE') {
+            if (F4T.isOwner() || mode === 'room') F4T.sendRoom(makeStateSnapshot(), 'TCP', msg.from || null);
+          } else if (p.type === 'STATE') {
+            applyStateSnapshot(p);
+          } else if (p.type === 'SLIDE') {
+            mode = 'room';
+            if (phase === 'aim') {
+              if (typeof p.turn === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
+              placeStriker(p.pos);
+            }
+          } else if (p.type === 'AIM') {
+            mode = 'room';
+            if (phase === 'aim') {
+              if (p.active) {
+                if (typeof p.turn === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
+                remoteDrag = { active: true, dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, power: Number(p.power) || 0 };
+              } else {
+                remoteDrag.active = false;
+              }
+            }
+          } else if (p.type === 'SHOT') {
+            mode = 'room';
+            if (Array.isArray(p.coins)) applyCoins(p.coins);
+            if (typeof p.turn === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
+            placeStriker(activeSeat().axis === 'x' ? p.sx : p.sy);
             if (striker) { striker.x = p.sx; striker.y = p.sy; }
             executeShot(p.vx, p.vy, false);
           } else if (p.type === 'RESET') {
-            mode = 'room'; resetGame(false, p.count || Math.max(2, Math.min(4, F4T.participants.length)));
+            mode = 'room';
+            resetGame(false, p.count || Math.max(2, Math.min(4, F4T.participants.length)));
           }
         } catch (e) {}
       }
