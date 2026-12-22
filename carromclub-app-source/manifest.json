@@ -1,0 +1,26 @@
+{
+  "name": "CarromClub \u2014 Classic Carrom Board Game",
+  "short_name": "CarromClub",
+  "description": "Classic wooden Carrom board game with realistic physics, Queen cover rules, smart AI, local 2-player, and Free4Talk room sync.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1c1917",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
