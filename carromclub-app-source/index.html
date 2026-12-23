@@ -1,21 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CarromClub — 1P, 2P, 3P & 4P Carrom Game</title>
-  <meta name="description" content="Classic wooden Carrom board game with realistic physics, Queen cover rules, smart AI, 2P/3P/4P individual play, and Free4Talk room sync. 100% free." />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <style>
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+  &lt;title&gt;CarromClub — 1P, 2P, 3P &amp; 4P Carrom Game&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Classic wooden Carrom board game with realistic physics, Queen cover rules, smart AI, 2P/3P/4P individual play, and Free4Talk room sync. 100% free.&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com/3.4.17&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
     * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-family: Inter, system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif;
       touch-action: manipulation;
     }
     canvas { touch-action: none; display: block; }
-    input[type="range"]::-webkit-slider-thumb {
+    input[type=&quot;range&quot;]::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 22px; height: 22px; border-radius: 9999px;
       background: linear-gradient(135deg, #fff8eb, #e8cfa0);
@@ -23,7 +23,7 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.35);
       cursor: pointer;
     }
-    input[type="range"]::-moz-range-thumb {
+    input[type=&quot;range&quot;]::-moz-range-thumb {
       width: 22px; height: 22px; border-radius: 9999px;
       background: linear-gradient(135deg, #fff8eb, #e8cfa0);
       border: 2.5px solid #92400e;
@@ -100,18 +100,21 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
-</head>
-<body class="bg-gradient-to-br from-stone-950 via-amber-950/90 to-stone-950 text-amber-50">
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;bg-gradient-to-br from-stone-950 via-amber-950/90 to-stone-950 text-amber-50&quot;&gt;
 
-  <div id="app-shell">
-    <!-- ================= BOARD PANE (ALWAYS FULLY VISIBLE) ================= -->
-    <div id="board-pane">
-      <div id="board-wrap" class="relative rounded-[22px] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden bg-stone-900">
-        <canvas id="carrom-canvas" class="w-full h-full"></canvas>
+  &lt;div id=&quot;app-shell&quot;&gt;
+    &lt;!-- ================= BOARD PANE (ALWAYS FULLY VISIBLE) ================= --&gt;
+    &lt;div id=&quot;board-pane&quot;&gt;
+      &lt;div id=&quot;board-wrap&quot; class=&quot;relative rounded-[22px] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden bg-stone-900&quot;&gt;
+        &lt;canvas id=&quot;carrom-canvas&quot; class=&quot;w-full h-full&quot;&gt;&lt;/canvas&gt;
 
         <!-- Floating Toast -->
         <div id="board-toast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-stone-950/90 border border-amber-400/50 text-amber-100 text-[11px] font-bold shadow-xl opacity-0 transition-opacity duration-200 whitespace-nowrap z-10"></div>
+        <div id="room-wait-banner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-2xl bg-stone-950/90 border border-emerald-400/50 text-emerald-100 text-[11px] font-semibold shadow-xl text-center max-w-[90%] z-10">
+          Waiting for another player in the room to open CarromClub (1/4)… or switch to <strong>vs AI</strong>
+        </div>
 
         <!-- Win Overlay -->
         <div id="win-overlay" class="hidden absolute inset-0 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-20">
@@ -177,12 +180,12 @@
 
       <!-- Mode Pills + AI Difficulty -->
       <div class="rounded-2xl bg-black/35 border border-white/10 p-1.5 space-y-1.5">
-        <div class="grid grid-cols-5 gap-1 text-[10px]" id="mode-grid">
-          <button type="button" data-mode="ai" class="mode-btn py-1 rounded-lg font-bold transition-colors">AI</button>
-          <button type="button" data-mode="local2" class="mode-btn py-1 rounded-lg font-bold transition-colors">2P</button>
-          <button type="button" data-mode="local3" class="mode-btn py-1 rounded-lg font-bold transition-colors">3P</button>
-          <button type="button" data-mode="local4" class="mode-btn py-1 rounded-lg font-bold transition-colors">4P</button>
-          <button type="button" data-mode="room" class="mode-btn py-1 rounded-lg font-bold transition-colors hidden" id="btn-mode-room">Room</button>
+        <div class="grid grid-cols-4 gap-1 text-[10px]" id="mode-grid">
+          <button type="button" data-mode="room" class="mode-btn py-1 rounded-lg font-bold transition-colors hidden" id="btn-mode-room">Room Live</button>
+          <button type="button" data-mode="ai" class="mode-btn py-1 rounded-lg font-bold transition-colors" id="btn-mode-ai">vs AI</button>
+          <button type="button" data-mode="local2" class="mode-btn py-1 rounded-lg font-bold transition-colors" id="btn-mode-l2">2P</button>
+          <button type="button" data-mode="local3" class="mode-btn py-1 rounded-lg font-bold transition-colors" id="btn-mode-l3">3P</button>
+          <button type="button" data-mode="local4" class="mode-btn py-1 rounded-lg font-bold transition-colors" id="btn-mode-l4">4P</button>
         </div>
         <div class="flex items-center justify-between px-1 gap-2" id="ai-diff-wrap">
           <span class="text-[10px] text-amber-200/80 font-semibold">AI Level:</span>
@@ -192,10 +195,6 @@
             <option value="hard">Hard</option>
           </select>
         </div>
-        <button type="button" id="btn-names" class="w-full flex items-center justify-center gap-1.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-200 transition-colors">
-          <i data-lucide="user-pen" class="w-3 h-3"></i>
-          <span>Edit Player Names</span>
-        </button>
       </div>
 
       <!-- Striker Baseline Slider -->
@@ -209,81 +208,68 @@
         Slide striker, then <strong>drag back on the board</strong> to aim &amp; release to flick!
       </p>
     </aside>
-  </div>
+  &lt;/div&gt;
 
-  <!-- Rules Modal -->
-  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-stone-900 border border-amber-500/40 p-5 space-y-3 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-amber-200">How to Play CarromClub</h3>
-        <button type="button" id="btn-close-rules" class="p-1.5 rounded-lg hover:bg-white/10 text-amber-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <ul class="space-y-1.5 text-xs text-amber-100/85 list-disc pl-4">
-        <li><strong>vs AI / 2P Classic:</strong> P1 plays White (bottom), P2 plays Black (top). Clear all 9 of your coins first!</li>
-        <li><strong>3P &amp; 4P Individual:</strong> Each player gets a side (Bottom, Top, Right, Left). Any coin pocketed gives <strong>+1 pt</strong>; highest score wins!</li>
-        <li><strong>Red Queen (+3 pts):</strong> Cover it on the same or next shot, or it returns to center.</li>
-        <li><strong>Bonus Turn &amp; Foul:</strong> Score to shoot again. Pocketing the striker returns a coin and ends your turn.</li>
-        <li><strong>Free4Talk Room Sync:</strong> Seats <code>P1</code>–<code>P4</code> auto-assign from the room with live avatars and names.</li>
-      </ul>
-    </div>
-  </div>
+  &lt;!-- Rules Modal --&gt;
+  &lt;div id=&quot;rules-modal&quot; class=&quot;hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4&quot;&gt;
+    &lt;div class=&quot;w-full max-w-md rounded-3xl bg-stone-900 border border-amber-500/40 p-5 space-y-3 shadow-2xl animate-pop&quot;&gt;
+      &lt;div class=&quot;flex items-center justify-between&quot;&gt;
+        &lt;h3 class=&quot;text-base font-extrabold text-amber-200&quot;&gt;How to Play CarromClub&lt;/h3&gt;
+        &lt;button type=&quot;button&quot; id=&quot;btn-close-rules&quot; class=&quot;p-1.5 rounded-lg hover:bg-white/10 text-amber-100&quot;&gt;&lt;i data-lucide=&quot;x&quot; class=&quot;w-4 h-4&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;ul class=&quot;space-y-1.5 text-xs text-amber-100/85 list-disc pl-4&quot;&gt;
+        &lt;li&gt;&lt;strong&gt;vs AI / 2P Classic:&lt;/strong&gt; P1 plays White (bottom), P2 plays Black (top). Clear all 9 of your coins first!&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;3P &amp;amp; 4P Individual:&lt;/strong&gt; Each player gets a side (Bottom, Top, Right, Left). Any coin pocketed gives &lt;strong&gt;+1 pt&lt;/strong&gt;; highest score wins!&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Red Queen (+3 pts):&lt;/strong&gt; Cover it on the same or next shot, or it returns to center.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Bonus Turn &amp;amp; Foul:&lt;/strong&gt; Score to shoot again. Pocketing the striker returns a coin and ends your turn.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Free4Talk Room Sync:&lt;/strong&gt; Seats &lt;code&gt;P1&lt;/code&gt;–&lt;code&gt;P4&lt;/code&gt; auto-assign from the room with live avatars and names.&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
 
-  <!-- Player Names Modal -->
-  <div id="names-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="names-form" class="w-full max-w-sm rounded-3xl bg-stone-900 border border-amber-500/40 p-5 space-y-3 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-amber-200">Player Names</h3>
-        <button type="button" id="btn-close-names" class="p-1.5 rounded-lg hover:bg-white/10 text-amber-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div id="names-inputs" class="space-y-2"></div>
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button type="button" id="btn-reset-names" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-200/85">Reset</button>
-        <button type="submit" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-extrabold text-stone-950">Save Names</button>
-      </div>
-    </form>
-  </div>
 
-  <script>
+
+  &lt;script&gt;
     // =========================================================================
     // 1. FREE4TALK EXTERNAL APP BRIDGE (READY + PROFILE IFRAMES + ROOM SYNC)
     // =========================================================================
     const F4T = {
       connected: false,
       ready: false,
-      me: { id: '', role: '' },
+      me: { id: &#39;&#39;, role: &#39;&#39; },
       participants: [],
-      displayMode: 'NORMAL',
-      isDEV: window.location.href.indexOf('http://localhost:3456/') === 0,
-      get origin() { return this.isDEV ? 'http://localhost:6969' : 'https://www.free4talk.com'; },
+      displayMode: &#39;NORMAL&#39;,
+      isDEV: window.location.href.indexOf(&#39;http://localhost:3456/&#39;) === 0,
+      get origin() { return this.isDEV ? &#39;http://localhost:6969&#39; : &#39;https://www.free4talk.com&#39;; },
       post(data) {
-        if (window.parent && window.parent !== window) {
+        if (window.parent &amp;&amp; window.parent !== window) {
           try { window.parent.postMessage(data, this.origin); } catch (e) {}
         }
       },
-      sendReady() { this.post({ cmd: 'READY' }); },
-      sendRoom(payload, protocol = 'TCP', targetId = null) {
+      sendReady() { this.post({ cmd: &#39;READY&#39; }); },
+      sendRoom(payload, protocol = &#39;TCP&#39;, targetId = null) {
         if (!this.connected) return;
         const toIds = targetId
-          ? [targetId].filter(id => id && id !== this.me.id)
-          : this.participants.filter(p => p.id !== this.me.id).map(p => p.id);
+          ? [targetId].filter(id =&gt; id &amp;&amp; id !== this.me.id)
+          : this.participants.filter(p =&gt; p.id !== this.me.id).map(p =&gt; p.id);
         if (!toIds.length) return;
-        this.post({ cmd: 'MESSAGE', protocol, to: toIds.join('|'), data: payload });
+        this.post({ cmd: &#39;MESSAGE&#39;, protocol, to: toIds.join(&#39;|&#39;), data: payload });
       },
       getOwner() {
         return getOrderedParticipants()[0] || null;
       },
       isOwner() {
-        return this.me.role === 'OWNER' || (this.getMySeatIndex() === 0 && this.participants.length > 0);
+        return this.me.role === &#39;OWNER&#39; || (this.getMySeatIndex() === 0 &amp;&amp; this.participants.length &gt; 0);
       },
       getMySeatIndex() {
-        if (!this.participants.length || !this.me.id) return this.me.role === 'GUEST' ? 1 : 0;
-        return getOrderedParticipants().findIndex(p => p.id === this.me.id);
+        if (!this.participants.length || !this.me.id) return this.me.role === &#39;GUEST&#39; ? 1 : 0;
+        return getOrderedParticipants().findIndex(p =&gt; p.id === this.me.id);
       }
     };
 
     function getOrderedParticipants() {
-      const owners = F4T.participants.filter(p => p.role === 'OWNER').sort((a, b) => String(a.id).localeCompare(String(b.id)));
-      const guests = F4T.participants.filter(p => p.role !== 'OWNER').sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const owners = F4T.participants.filter(p =&gt; p.role === &#39;OWNER&#39;).sort((a, b) =&gt; String(a.id).localeCompare(String(b.id)));
+      const guests = F4T.participants.filter(p =&gt; p.role !== &#39;OWNER&#39;).sort((a, b) =&gt; String(a.id).localeCompare(String(b.id)));
       return [...owners, ...guests];
     }
 
@@ -291,50 +277,50 @@
       return `${F4T.origin}/external-app-client.html?${new URLSearchParams({ type, id, ...opts }).toString()}`;
     }
     function avatarIframeHTML(id, px = 22) {
-      return `<iframe src="${makeProfileUrl('avatar', id, { width: `${px}px`, height: `${px}px` })}" sandbox="allow-scripts allow-same-origin" scrolling="no" title="Avatar" style="width:${px}px;height:${px}px;border:none;background:transparent;border-radius:9999px;overflow:hidden;pointer-events:none;flex-shrink:0;"></iframe>`;
+      return `&lt;iframe src=&quot;${makeProfileUrl(&#39;avatar&#39;, id, { width: `${px}px`, height: `${px}px` })}&quot; sandbox=&quot;allow-scripts allow-same-origin&quot; scrolling=&quot;no&quot; title=&quot;Avatar&quot; style=&quot;width:${px}px;height:${px}px;border:none;background:transparent;border-radius:9999px;overflow:hidden;pointer-events:none;flex-shrink:0;&quot;&gt;&lt;/iframe&gt;`;
     }
-    function nameIframeHTML(id, color = '#fef3c7', fs = '11px') {
-      return `<iframe src="${makeProfileUrl('name', id, { fontFamily: 'Inter,sans-serif', fontSize: fs, fontWeight: '700', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '15px' })}" sandbox="allow-scripts allow-same-origin" scrolling="no" title="Name" style="width:100%;height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:block;"></iframe>`;
+    function nameIframeHTML(id, color = &#39;#fef3c7&#39;, fs = &#39;11px&#39;) {
+      return `&lt;iframe src=&quot;${makeProfileUrl(&#39;name&#39;, id, { fontFamily: &#39;Inter,sans-serif&#39;, fontSize: fs, fontWeight: &#39;700&#39;, color, whiteSpace: &#39;nowrap&#39;, overflow: &#39;hidden&#39;, textOverflow: &#39;ellipsis&#39;, lineHeight: &#39;15px&#39; })}&quot; sandbox=&quot;allow-scripts allow-same-origin&quot; scrolling=&quot;no&quot; title=&quot;Name&quot; style=&quot;width:100%;height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:block;&quot;&gt;&lt;/iframe&gt;`;
     }
-    function inlineNameIframeHTML(id, color = '#1c1917', fs = '11px', maxW = '92px') {
-      return `<iframe src="${makeProfileUrl('name', id, { fontFamily: 'Inter,sans-serif', fontSize: fs, fontWeight: '800', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '15px' })}" sandbox="allow-scripts allow-same-origin" scrolling="no" title="Player Name" style="width:${maxW};max-width:${maxW};height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:inline-block;vertical-align:middle;flex-shrink:1;"></iframe>`;
+    function inlineNameIframeHTML(id, color = &#39;#1c1917&#39;, fs = &#39;11px&#39;, maxW = &#39;92px&#39;) {
+      return `&lt;iframe src=&quot;${makeProfileUrl(&#39;name&#39;, id, { fontFamily: &#39;Inter,sans-serif&#39;, fontSize: fs, fontWeight: &#39;800&#39;, color, whiteSpace: &#39;nowrap&#39;, overflow: &#39;hidden&#39;, textOverflow: &#39;ellipsis&#39;, lineHeight: &#39;15px&#39; })}&quot; sandbox=&quot;allow-scripts allow-same-origin&quot; scrolling=&quot;no&quot; title=&quot;Player Name&quot; style=&quot;width:${maxW};max-width:${maxW};height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:inline-block;vertical-align:middle;flex-shrink:1;&quot;&gt;&lt;/iframe&gt;`;
     }
-    const _uiKeys = { bar: '', sb: '', turn: '', queen: '', role: '' };
+    const _uiKeys = { bar: &#39;&#39;, sb: &#39;&#39;, turn: &#39;&#39;, queen: &#39;&#39;, role: &#39;&#39; };
     function renderParticipantsStrip() {
-      const bar = document.getElementById('f4t-participants-bar');
-      if (!F4T.connected || !F4T.participants.length) { bar.classList.add('hidden'); _uiKeys.bar = ''; return; }
+      const bar = document.getElementById(&#39;f4t-participants-bar&#39;);
+      if (!F4T.connected || !F4T.participants.length) { bar.classList.add(&#39;hidden&#39;); _uiKeys.bar = &#39;&#39;; return; }
       const ordered = getOrderedParticipants();
-      const key = ordered.map(p => `${p.id}:${p.role}`).join('|');
-      bar.classList.remove('hidden');
+      const key = ordered.map(p =&gt; `${p.id}:${p.role}`).join(&#39;|&#39;);
+      bar.classList.remove(&#39;hidden&#39;);
       if (_uiKeys.bar === key) return;
       _uiKeys.bar = key;
-      bar.innerHTML = ordered.map((p, idx) => {
-        const ring = SEATS[idx] ? SEATS[idx].ring : 'border-white/20';
-        return `<div class="shrink-0 inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white/10 border ${ring}" style="max-width:118px;">
+      bar.innerHTML = ordered.map((p, idx) =&gt; {
+        const ring = SEATS[idx] ? SEATS[idx].ring : &#39;border-white/20&#39;;
+        return `&lt;div class=&quot;shrink-0 inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white/10 border ${ring}&quot; style=&quot;max-width:118px;&quot;&gt;
           ${avatarIframeHTML(p.id, 18)}
-          <div style="width:70px;">${nameIframeHTML(p.id, '#ffffff', '10px')}</div>
-        </div>`;
-      }).join('');
+          &lt;div style=&quot;width:70px;&quot;&gt;${nameIframeHTML(p.id, &#39;#ffffff&#39;, &#39;10px&#39;)}&lt;/div&gt;
+        &lt;/div&gt;`;
+      }).join(&#39;&#39;);
     }
     function renderWinOverlay() {
       const act = scores.slice(0, playerCount), maxS = Math.max(...act);
-      const winIdxs = act.map((sc, i) => sc === maxS ? i : -1).filter(i => i >= 0);
-      const orderedRoom = (mode === 'room' && F4T.connected) ? getOrderedParticipants() : [];
-      const titleEl = document.getElementById('win-title');
-      if (winIdxs.length > 1) {
-        titleEl.textContent = 'Tie Game!';
+      const winIdxs = act.map((sc, i) =&gt; sc === maxS ? i : -1).filter(i =&gt; i &gt;= 0);
+      const orderedRoom = (mode === &#39;room&#39; &amp;&amp; F4T.connected) ? getOrderedParticipants() : [];
+      const titleEl = document.getElementById(&#39;win-title&#39;);
+      if (winIdxs.length &gt; 1) {
+        titleEl.textContent = &#39;Tie Game!&#39;;
       } else if (orderedRoom[winIdxs[0]]) {
         const wp = orderedRoom[winIdxs[0]];
-        titleEl.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${avatarIframeHTML(wp.id, 24)}${inlineNameIframeHTML(wp.id, '#fde68a', '17px', '150px')}<span>Wins!</span></span>`;
+        titleEl.innerHTML = `&lt;span class=&quot;inline-flex items-center justify-center gap-1.5&quot;&gt;${avatarIframeHTML(wp.id, 24)}${inlineNameIframeHTML(wp.id, &#39;#fde68a&#39;, &#39;17px&#39;, &#39;150px&#39;)}&lt;span&gt;Wins!&lt;/span&gt;&lt;/span&gt;`;
       } else {
         titleEl.textContent = `${playerName(winIdxs[0])} Wins!`;
       }
-      document.getElementById('win-scores').innerHTML = SEATS.slice(0, playerCount).map((st, i) => {
+      document.getElementById(&#39;win-scores&#39;).innerHTML = SEATS.slice(0, playerCount).map((st, i) =&gt; {
         const rp = orderedRoom[i];
-        const nm = rp ? `<span class="inline-flex items-center gap-1">${avatarIframeHTML(rp.id, 16)}${inlineNameIframeHTML(rp.id, st.color, '11px', '78px')}</span>` : `<span class="${st.text}">${escapeHTML(playerName(i))}</span>`;
-        return `<div class="inline-flex items-center gap-1">${nm}: <span class="text-white">${scores[i]}</span></div>`;
-      }).join('');
-      document.getElementById('win-overlay').classList.remove('hidden');
+        const nm = rp ? `&lt;span class=&quot;inline-flex items-center gap-1&quot;&gt;${avatarIframeHTML(rp.id, 16)}${inlineNameIframeHTML(rp.id, st.color, &#39;11px&#39;, &#39;78px&#39;)}&lt;/span&gt;` : `&lt;span class=&quot;${st.text}&quot;&gt;${escapeHTML(playerName(i))}&lt;/span&gt;`;
+        return `&lt;div class=&quot;inline-flex items-center gap-1&quot;&gt;${nm}: &lt;span class=&quot;text-white&quot;&gt;${scores[i]}&lt;/span&gt;&lt;/div&gt;`;
+      }).join(&#39;&#39;);
+      document.getElementById(&#39;win-overlay&#39;).classList.remove(&#39;hidden&#39;);
     }
 
     // =========================================================================
@@ -342,12 +328,12 @@
     // =========================================================================
     let audioCtx = null, userMuted = false, systemMuted = false;
     function ensureAudio() {
-      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      if (!audioCtx &amp;&amp; (window.AudioContext || window.webkitAudioContext)) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (audioCtx &amp;&amp; audioCtx.state === &#39;suspended&#39;) audioCtx.resume().catch(() =&gt; {});
     }
-    function playTone(freq, dur, type = 'triangle', gainVal = 0.14, freqEnd = null) {
+    function playTone(freq, dur, type = &#39;triangle&#39;, gainVal = 0.14, freqEnd = null) {
       if (userMuted || systemMuted || !audioCtx) return;
       try {
         const now = audioCtx.currentTime;
@@ -360,16 +346,16 @@
       } catch (e) {}
     }
     const sfx = {
-      flick(p) { playTone(210 + p * 80, 0.09, 'triangle', Math.min(0.22, 0.08 + p * 0.12), 95); },
-      clack(v) { playTone(620 + Math.random() * 140, 0.045, 'sine', Math.min(0.18, Math.max(0.02, v * 0.015)), 260); },
-      wall(v) { playTone(280, 0.05, 'triangle', Math.min(0.14, Math.max(0.015, v * 0.012)), 140); },
-      pocket() { playTone(520, 0.09, 'sine', 0.16, 780); setTimeout(() => playTone(780, 0.12, 'sine', 0.13, 1040), 55); },
-      foul() { playTone(200, 0.18, 'sawtooth', 0.11, 110); setTimeout(() => playTone(150, 0.22, 'sawtooth', 0.10, 80), 90); },
-      win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 110)); }
+      flick(p) { playTone(210 + p * 80, 0.09, &#39;triangle&#39;, Math.min(0.22, 0.08 + p * 0.12), 95); },
+      clack(v) { playTone(620 + Math.random() * 140, 0.045, &#39;sine&#39;, Math.min(0.18, Math.max(0.02, v * 0.015)), 260); },
+      wall(v) { playTone(280, 0.05, &#39;triangle&#39;, Math.min(0.14, Math.max(0.015, v * 0.012)), 140); },
+      pocket() { playTone(520, 0.09, &#39;sine&#39;, 0.16, 780); setTimeout(() =&gt; playTone(780, 0.12, &#39;sine&#39;, 0.13, 1040), 55); },
+      foul() { playTone(200, 0.18, &#39;sawtooth&#39;, 0.11, 110); setTimeout(() =&gt; playTone(150, 0.22, &#39;sawtooth&#39;, 0.10, 80), 90); },
+      win() { [523, 659, 784, 1046].forEach((f, i) =&gt; setTimeout(() =&gt; playTone(f, 0.22, &#39;triangle&#39;, 0.14), i * 110)); }
     };
 
     // =========================================================================
-    // 3. PHYSICS & CLEAN NON-OVERLAPPING BASELINE GEOMETRY
+    // 3. PHYSICS &amp; CLEAN NON-OVERLAPPING BASELINE GEOMETRY
     // =========================================================================
     const SIZE = 600;
     const MARGIN = 44;
@@ -395,21 +381,21 @@
     ];
 
     const SEATS = [
-      { id: 0, label: 'P1', side: 'bottom', axis: 'x', fixed: BASE_HIGH, color: '#f59e0b', ring: 'border-amber-400', dot: 'bg-amber-400', text: 'text-amber-300' },
-      { id: 1, label: 'P2', side: 'top',    axis: 'x', fixed: BASE_LOW,  color: '#38bdf8', ring: 'border-sky-400',   dot: 'bg-sky-400',   text: 'text-sky-300' },
-      { id: 2, label: 'P3', side: 'right',  axis: 'y', fixed: BASE_HIGH, color: '#34d399', ring: 'border-emerald-400', dot: 'bg-emerald-400', text: 'text-emerald-300' },
-      { id: 3, label: 'P4', side: 'left',   axis: 'y', fixed: BASE_LOW,  color: '#fb7185', ring: 'border-rose-400',  dot: 'bg-rose-400',  text: 'text-rose-300' }
+      { id: 0, label: &#39;P1&#39;, side: &#39;bottom&#39;, axis: &#39;x&#39;, fixed: BASE_HIGH, color: &#39;#f59e0b&#39;, ring: &#39;border-amber-400&#39;, dot: &#39;bg-amber-400&#39;, text: &#39;text-amber-300&#39; },
+      { id: 1, label: &#39;P2&#39;, side: &#39;top&#39;,    axis: &#39;x&#39;, fixed: BASE_LOW,  color: &#39;#38bdf8&#39;, ring: &#39;border-sky-400&#39;,   dot: &#39;bg-sky-400&#39;,   text: &#39;text-sky-300&#39; },
+      { id: 2, label: &#39;P3&#39;, side: &#39;right&#39;,  axis: &#39;y&#39;, fixed: BASE_HIGH, color: &#39;#34d399&#39;, ring: &#39;border-emerald-400&#39;, dot: &#39;bg-emerald-400&#39;, text: &#39;text-emerald-300&#39; },
+      { id: 3, label: &#39;P4&#39;, side: &#39;left&#39;,   axis: &#39;y&#39;, fixed: BASE_LOW,  color: &#39;#fb7185&#39;, ring: &#39;border-rose-400&#39;,  dot: &#39;bg-rose-400&#39;,  text: &#39;text-rose-300&#39; }
     ];
 
-    const canvas = document.getElementById('carrom-canvas');
-    const ctx = canvas.getContext('2d');
-    const slider = document.getElementById('striker-slider');
+    const canvas = document.getElementById(&#39;carrom-canvas&#39;);
+    const ctx = canvas.getContext(&#39;2d&#39;);
+    const slider = document.getElementById(&#39;striker-slider&#39;);
     slider.min = String(BASE_MIN);
     slider.max = String(BASE_MAX);
 
-    let mode = 'ai', playerCount = 2, isFFA = false, aiDiff = 'medium';
-    let coins = [], striker = null, turnIdx = 0, phase = 'aim';
-    let scores = [0, 0, 0, 0], queenState = 'board';
+    let mode = &#39;ai&#39;, playerCount = 2, isFFA = false, aiDiff = &#39;medium&#39;;
+    let coins = [], striker = null, turnIdx = 0, phase = &#39;aim&#39;;
+    let scores = [0, 0, 0, 0], queenState = &#39;board&#39;;
     let turnPocketed = { valid: 0, queen: false, foul: false };
     let pocketAnims = [];
     let drag = { active: false, startX: 0, startY: 0, dx: 0, dy: 0, power: 0 };
@@ -417,106 +403,78 @@
     let aiTimer = null, lastClack = 0, lastUdpSlide = 0, lastUdpAim = 0, lastShotByMe = false, hasAutoJoinedRoom = false;
 
     function compactCoins() {
-      return coins.map(c => ({ id: c.id, type: c.type, x: Math.round(c.x * 100) / 100, y: Math.round(c.y * 100) / 100, pocketed: !!c.pocketed }));
+      return coins.map(c =&gt; ({ id: c.id, type: c.type, x: Math.round(c.x * 100) / 100, y: Math.round(c.y * 100) / 100, pocketed: !!c.pocketed }));
     }
     function applyCoins(list) {
       if (!Array.isArray(list) || !list.length) return;
-      coins = list.map(c => ({ id: c.id, type: c.type, x: Number(c.x), y: Number(c.y), vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: !!c.pocketed }));
+      coins = list.map(c =&gt; ({ id: c.id, type: c.type, x: Number(c.x), y: Number(c.y), vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: !!c.pocketed }));
     }
     function makeStateSnapshot() {
       return {
-        type: 'STATE',
+        type: &#39;STATE&#39;,
         playerCount,
         isFFA,
         turnIdx,
-        phase: phase === 'moving' ? 'aim' : phase,
+        phase: phase === &#39;moving&#39; ? &#39;aim&#39; : phase,
         scores: scores.slice(0, 4),
         queenState,
         coins: compactCoins(),
-        strikerPos: striker ? (activeSeat().axis === 'x' ? striker.x : striker.y) : 300
+        strikerPos: striker ? (activeSeat().axis === &#39;x&#39; ? striker.x : striker.y) : 300
       };
     }
     function applyStateSnapshot(p) {
-      if (!p || typeof p !== 'object') return;
+      if (!p || typeof p !== &#39;object&#39;) return;
       clearTimeout(aiTimer);
-      mode = 'room';
-      if (typeof p.playerCount === 'number') playerCount = Math.max(2, Math.min(4, p.playerCount));
-      isFFA = typeof p.isFFA === 'boolean' ? p.isFFA : (playerCount >= 3);
+      mode = &#39;room&#39;;
+      if (typeof p.playerCount === &#39;number&#39;) playerCount = Math.max(2, Math.min(4, p.playerCount));
+      isFFA = typeof p.isFFA === &#39;boolean&#39; ? p.isFFA : (playerCount &gt;= 3);
       if (Array.isArray(p.coins)) applyCoins(p.coins);
-      if (Array.isArray(p.scores)) scores = [0,1,2,3].map(i => Number(p.scores[i] || 0));
-      if (typeof p.queenState === 'string') queenState = p.queenState;
-      if (typeof p.turnIdx === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turnIdx));
-      phase = p.phase === 'gameover' ? 'gameover' : 'aim';
+      if (Array.isArray(p.scores)) scores = [0,1,2,3].map(i =&gt; Number(p.scores[i] || 0));
+      if (typeof p.queenState === &#39;string&#39;) queenState = p.queenState;
+      if (typeof p.turnIdx === &#39;number&#39;) turnIdx = Math.max(0, Math.min(playerCount - 1, p.turnIdx));
+      phase = p.phase === &#39;gameover&#39; ? &#39;gameover&#39; : &#39;aim&#39;;
       remoteDrag.active = false;
       drag.active = false;
       pocketAnims = [];
-      placeStriker(typeof p.strikerPos === 'number' ? p.strikerPos : 300);
-      if (phase === 'gameover') {
+      placeStriker(typeof p.strikerPos === &#39;number&#39; ? p.strikerPos : 300);
+      if (phase === &#39;gameover&#39;) {
         renderWinOverlay();
       } else {
-        document.getElementById('win-overlay').classList.add('hidden');
+        document.getElementById(&#39;win-overlay&#39;).classList.add(&#39;hidden&#39;);
       }
       updateUI();
     }
 
-    const DEFAULT_NAMES = ['', '', '', ''];
-    let customNames = [...DEFAULT_NAMES];
-    try {
-      const saved = JSON.parse(localStorage.getItem('carromclub_player_names') || 'null');
-      if (Array.isArray(saved)) customNames = [0,1,2,3].map(i => String(saved[i] || '').trim().slice(0, 14));
-    } catch (e) {}
-
-    function saveCustomNames() {
-      try { localStorage.setItem('carromclub_player_names', JSON.stringify(customNames)); } catch (e) {}
-    }
-
     function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+      return String(str).replace(/[&amp;&lt;&gt;&quot;&#39;]/g, ch =&gt; ({ &#39;&amp;&#39;:&#39;&amp;amp;&#39;,&#39;&lt;&#39;:&#39;&amp;lt;&#39;,&#39;&gt;&#39;:&#39;&amp;gt;&#39;,&#39;&quot;&#39;:&#39;&amp;quot;&#39;,&quot;&#39;&quot;:&#39;&amp;#39;&#39; }[ch]));
     }
 
     function activeSeat() { return SEATS[turnIdx] || SEATS[0]; }
     function playerName(idx) {
-      if (mode === 'room') {
+      if (mode === &#39;room&#39;) {
         const my = F4T.getMySeatIndex();
         if (idx === my) return `P${idx + 1} (You)`;
         const p = getOrderedParticipants()[idx];
-        return p ? (p.role === 'OWNER' ? `P${idx + 1} (Host)` : `P${idx + 1}`) : `P${idx + 1}`;
+        return p ? (p.role === &#39;OWNER&#39; ? `P${idx + 1} (Host)` : `P${idx + 1}`) : `P${idx + 1}`;
       }
-      const c = (customNames[idx] || '').trim();
-      if (mode === 'ai') return idx === 0 ? (c || 'White') : 'AI';
-      if (mode === 'local2') return c || (idx === 0 ? 'P1 White' : 'P2 Black');
-      return c || `P${idx + 1}`;
-    }
-
-    function openNamesModal() {
-      if (mode === 'room') return;
-      const count = mode === 'ai' ? 1 : playerCount;
-      const wrap = document.getElementById('names-inputs');
-      wrap.innerHTML = SEATS.slice(0, count).map((s, idx) => {
-        const ph = mode === 'ai' ? 'Your name (White)' : (mode === 'local2' ? (idx === 0 ? 'Player 1 (White)' : 'Player 2 (Black)') : `Player ${idx + 1} (${s.side})`);
-        return `<label class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full shrink-0 ${s.dot}"></span>
-          <input type="text" maxlength="14" data-seat="${idx}" value="${escapeHTML(customNames[idx] || '')}" placeholder="${ph}" class="name-input flex-1 rounded-xl bg-black/45 border border-white/15 focus:border-amber-400 px-3 py-1.5 text-sm font-semibold text-amber-50 placeholder-amber-200/40 focus:outline-none" />
-        </label>`;
-      }).join('');
-      document.getElementById('names-modal').classList.remove('hidden');
-      const first = wrap.querySelector('input');
-      if (first) setTimeout(() => first.focus(), 30);
+      if (mode === &#39;ai&#39;) return idx === 0 ? &#39;White&#39; : &#39;AI&#39;;
+      if (mode === &#39;local2&#39;) return idx === 0 ? &#39;P1 White&#39; : &#39;P2 Black&#39;;
+      return `P${idx + 1}`;
     }
 
     function createInitialCoins() {
       const list = [], cx = SIZE / 2, cy = SIZE / 2;
       let id = 1;
-      list.push({ id: id++, type: 'queen', x: cx, y: cy, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
+      list.push({ id: id++, type: &#39;queen&#39;, x: cx, y: cy, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
       const r1 = COIN_R * 2.08;
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i &lt; 6; i++) {
         const a = (Math.PI / 3) * i - Math.PI / 2;
-        list.push({ id: id++, type: i % 2 === 0 ? 'white' : 'black', x: cx + Math.cos(a) * r1, y: cy + Math.sin(a) * r1, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
+        list.push({ id: id++, type: i % 2 === 0 ? &#39;white&#39; : &#39;black&#39;, x: cx + Math.cos(a) * r1, y: cy + Math.sin(a) * r1, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
       }
       const r2 = COIN_R * 3.92;
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i &lt; 12; i++) {
         const a = (Math.PI / 6) * i - Math.PI / 2;
-        list.push({ id: id++, type: i % 2 === 0 ? 'white' : 'black', x: cx + Math.cos(a) * r2, y: cy + Math.sin(a) * r2, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
+        list.push({ id: id++, type: i % 2 === 0 ? &#39;white&#39; : &#39;black&#39;, x: cx + Math.cos(a) * r2, y: cy + Math.sin(a) * r2, vx: 0, vy: 0, r: COIN_R, m: 1, pocketed: false });
       }
       return list;
     }
@@ -524,136 +482,144 @@
     function placeStriker(pos = 300) {
       const s = activeSeat();
       const c = Math.max(BASE_MIN, Math.min(BASE_MAX, pos));
-      striker = { type: 'striker', x: s.axis === 'x' ? c : s.fixed, y: s.axis === 'y' ? c : s.fixed, vx: 0, vy: 0, r: STRIKER_R, m: 2.2, pocketed: false };
+      striker = { type: &#39;striker&#39;, x: s.axis === &#39;x&#39; ? c : s.fixed, y: s.axis === &#39;y&#39; ? c : s.fixed, vx: 0, vy: 0, r: STRIKER_R, m: 2.2, pocketed: false };
       slider.value = String(Math.round(c));
     }
 
     function resetGame(broadcast = false, forcedCount = null) {
       clearTimeout(aiTimer);
       if (forcedCount) playerCount = Math.max(2, Math.min(4, forcedCount));
-      else if (mode === 'local3') playerCount = 3;
-      else if (mode === 'local4') playerCount = 4;
-      else if (mode === 'room') playerCount = Math.max(2, Math.min(4, F4T.participants.length || 2));
+      else if (mode === &#39;local3&#39;) playerCount = 3;
+      else if (mode === &#39;local4&#39;) playerCount = 4;
+      else if (mode === &#39;room&#39;) playerCount = Math.max(2, Math.min(4, F4T.participants.length || 2));
       else playerCount = 2;
 
-      isFFA = playerCount >= 3;
+      isFFA = playerCount &gt;= 3;
       coins = createInitialCoins(); pocketAnims = [];
-      scores = [0, 0, 0, 0]; queenState = 'board'; turnIdx = 0; phase = 'aim';
+      scores = [0, 0, 0, 0]; queenState = &#39;board&#39;; turnIdx = 0; phase = &#39;aim&#39;;
       turnPocketed = { valid: 0, queen: false, foul: false }; drag.active = false;
       remoteDrag.active = false;
       placeStriker(300);
-      document.getElementById('win-overlay').classList.add('hidden');
+      document.getElementById(&#39;win-overlay&#39;).classList.add(&#39;hidden&#39;);
       updateUI();
       showBoardToast(isFFA ? `${playerCount}P Free-for-All! ${playerName(0)} starts` : `New Match! ${playerName(0)} breaks`);
-      if (broadcast && mode === 'room') {
-        F4T.sendRoom({ type: 'RESET', count: playerCount }, 'TCP');
-        F4T.sendRoom(makeStateSnapshot(), 'TCP');
+      if (broadcast &amp;&amp; mode === &#39;room&#39;) {
+        F4T.sendRoom({ type: &#39;RESET&#39;, count: playerCount }, &#39;TCP&#39;);
+        F4T.sendRoom(makeStateSnapshot(), &#39;TCP&#39;);
       }
     }
 
     function showBoardToast(msg) {
-      const el = document.getElementById('board-toast');
-      el.textContent = msg; el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+      const el = document.getElementById(&#39;board-toast&#39;);
+      el.textContent = msg; el.classList.remove(&#39;opacity-0&#39;); el.classList.add(&#39;opacity-100&#39;);
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2000);
+      el._t = setTimeout(() =&gt; { el.classList.remove(&#39;opacity-100&#39;); el.classList.add(&#39;opacity-0&#39;); }, 2000);
     }
 
     function canLocalControl() {
-      if (phase !== 'aim') return false;
-      if (mode === 'ai') return turnIdx === 0;
-      if (mode === 'room') return F4T.getMySeatIndex() === turnIdx;
+      if (phase !== &#39;aim&#39;) return false;
+      if (mode === &#39;ai&#39;) return turnIdx === 0;
+      if (mode === &#39;room&#39;) {
+        if (F4T.participants.length &lt; 2) return false;
+        return F4T.getMySeatIndex() === turnIdx;
+      }
       return true;
     }
 
     function updateUI() {
-      const sb = document.getElementById('scoreboard');
-      sb.className = 'grid grid-cols-2 gap-1.5';
-      const leftW = coins.filter(c => c.type === 'white' && !c.pocketed).length;
-      const leftB = coins.filter(c => c.type === 'black' && !c.pocketed).length;
-      const orderedRoom = (mode === 'room' && F4T.connected) ? getOrderedParticipants() : [];
+      const sb = document.getElementById(&#39;scoreboard&#39;);
+      sb.className = &#39;grid grid-cols-2 gap-1.5&#39;;
+      const leftW = coins.filter(c =&gt; c.type === &#39;white&#39; &amp;&amp; !c.pocketed).length;
+      const leftB = coins.filter(c =&gt; c.type === &#39;black&#39; &amp;&amp; !c.pocketed).length;
+      const orderedRoom = (mode === &#39;room&#39; &amp;&amp; F4T.connected) ? getOrderedParticipants() : [];
 
-      const sbKey = [mode, playerCount, turnIdx, phase, leftW, leftB, scores.join(','), customNames.join('|'), orderedRoom.map(p => p.id).join('|')].join('::');
+      const sbKey = [mode, playerCount, turnIdx, phase, leftW, leftB, scores.join(&#39;,&#39;), orderedRoom.map(p =&gt; p.id).join(&#39;|&#39;)].join(&#39;::&#39;);
       if (_uiKeys.sb !== sbKey) {
         _uiKeys.sb = sbKey;
-        sb.innerHTML = SEATS.slice(0, playerCount).map((s, idx) => {
-          const active = turnIdx === idx && phase !== 'gameover';
+        sb.innerHTML = SEATS.slice(0, playerCount).map((s, idx) =&gt; {
+          const active = turnIdx === idx &amp;&amp; phase !== &#39;gameover&#39;;
           const sub = isFFA ? s.side : (idx === 0 ? `${leftW} left` : `${leftB} left`);
           const roomP = orderedRoom[idx];
-          const av = roomP ? avatarIframeHTML(roomP.id, 22) : `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}"></span>`;
-          const nm = roomP ? nameIframeHTML(roomP.id, s.color, '10px') : `<div class="text-[10px] font-bold truncate ${s.text}">${escapeHTML(playerName(idx))}</div>`;
-          const turnBadge = active ? `<span class="ml-auto px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 text-[8px] font-black uppercase tracking-wider shrink-0">Turn</span>` : '';
-          const clickable = mode !== 'room' ? 'cursor-pointer hover:bg-white/10' : '';
-          return `<div data-edit-names="${mode !== 'room' ? '1' : '0'}" title="${mode !== 'room' ? 'Click to edit player names' : ''}" class="rounded-xl px-2 py-1.5 border-2 flex items-center gap-1.5 min-w-0 transition-all ${clickable} ${active ? `bg-white/15 ${s.ring} shadow` : 'bg-white/5 border-white/10 opacity-75'}">
+          const av = roomP ? avatarIframeHTML(roomP.id, 22) : `&lt;span class=&quot;w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}&quot;&gt;&lt;/span&gt;`;
+          const nm = roomP ? nameIframeHTML(roomP.id, s.color, &#39;10px&#39;) : `&lt;div class=&quot;text-[10px] font-bold truncate ${s.text}&quot;&gt;${escapeHTML(mode === &#39;room&#39; ? &#39;Open Seat&#39; : playerName(idx))}&lt;/div&gt;`;
+          const turnBadge = active &amp;&amp; !(mode === &#39;room&#39; &amp;&amp; F4T.participants.length &lt; 2) ? `&lt;span class=&quot;ml-auto px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 text-[8px] font-black uppercase tracking-wider shrink-0&quot;&gt;Turn&lt;/span&gt;` : &#39;&#39;;
+          return `&lt;div class=&quot;rounded-xl px-2 py-1.5 border-2 flex items-center gap-1.5 min-w-0 transition-all ${active ? `bg-white/15 ${s.ring} shadow` : &#39;bg-white/5 border-white/10 opacity-75&#39;}&quot;&gt;
             ${av}
-            <div class="min-w-0 flex-1">${nm}
-              <div class="flex items-center gap-1 leading-none mt-0.5"><span class="text-sm font-extrabold tabular-nums">${scores[idx]}</span><span class="text-[9px] text-amber-200/70 uppercase">${sub}</span>${turnBadge}</div>
-            </div>
-          </div>`;
-        }).join('');
+            &lt;div class=&quot;min-w-0 flex-1&quot;&gt;${nm}
+              &lt;div class=&quot;flex items-center gap-1 leading-none mt-0.5&quot;&gt;&lt;span class=&quot;text-sm font-extrabold tabular-nums&quot;&gt;${scores[idx]}&lt;/span&gt;&lt;span class=&quot;text-[9px] text-amber-200/70 uppercase&quot;&gt;${sub}&lt;/span&gt;${turnBadge}&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;`;
+        }).join(&#39;&#39;);
       }
       renderParticipantsStrip();
 
       const seat = activeSeat();
-      const tPill = document.getElementById('turn-pill');
+      const tPill = document.getElementById(&#39;turn-pill&#39;);
       const activeRoomP = orderedRoom[turnIdx];
-      const turnKey = `${mode}:${turnIdx}:${phase}:${activeRoomP ? activeRoomP.id : ''}:${playerName(turnIdx)}`;
+      const turnKey = `${mode}:${turnIdx}:${phase}:${activeRoomP ? activeRoomP.id : &#39;&#39;}:${playerName(turnIdx)}`;
       tPill.style.background = seat.color;
       if (_uiKeys.turn !== turnKey) {
         _uiKeys.turn = turnKey;
-        if (phase === 'ai_thinking') {
-          tPill.textContent = 'AI Aiming…';
+        if (phase === &#39;ai_thinking&#39;) {
+          tPill.textContent = &#39;AI Aiming…&#39;;
         } else if (activeRoomP) {
-          const isMeTurn = F4T.me && F4T.me.id && activeRoomP.id === F4T.me.id;
-          tPill.innerHTML = `<span class="inline-flex items-center gap-1 min-w-0">${avatarIframeHTML(activeRoomP.id, 16)}${inlineNameIframeHTML(activeRoomP.id, '#1c1917', '11px', '96px')}<span class="shrink-0">${isMeTurn ? '· Your Turn!' : '· Turn'}</span></span>`;
+          const isMeTurn = F4T.me &amp;&amp; F4T.me.id &amp;&amp; activeRoomP.id === F4T.me.id;
+          tPill.innerHTML = `&lt;span class=&quot;inline-flex items-center gap-1 min-w-0&quot;&gt;${avatarIframeHTML(activeRoomP.id, 16)}${inlineNameIframeHTML(activeRoomP.id, &#39;#1c1917&#39;, &#39;11px&#39;, &#39;96px&#39;)}&lt;span class=&quot;shrink-0&quot;&gt;${isMeTurn ? &#39;· Your Turn!&#39; : &#39;· Turn&#39;}&lt;/span&gt;&lt;/span&gt;`;
         } else {
-          tPill.textContent = `${playerName(turnIdx)}'s Turn`;
+          tPill.textContent = `${playerName(turnIdx)}&#39;s Turn`;
         }
       }
-      document.getElementById('coins-left-pill').textContent = `${leftW + leftB} left`;
+      document.getElementById(&#39;coins-left-pill&#39;).textContent = `${leftW + leftB} left`;
 
-      const qEl = document.getElementById('queen-pill');
-      const qKey = `${queenState}:${mode}:${orderedRoom.map(p => p.id).join('|')}`;
+      const qEl = document.getElementById(&#39;queen-pill&#39;);
+      const qKey = `${queenState}:${mode}:${orderedRoom.map(p =&gt; p.id).join(&#39;|&#39;)}`;
       if (_uiKeys.queen !== qKey) {
         _uiKeys.queen = qKey;
-        if (queenState.startsWith('pending_')) {
-          const qi = Number(queenState.split('_')[1]);
+        if (queenState.startsWith(&#39;pending_&#39;)) {
+          const qi = Number(queenState.split(&#39;_&#39;)[1]);
           const qp = orderedRoom[qi];
           qEl.innerHTML = qp
-            ? `<span class="inline-flex items-center gap-1">Cover Queen: ${inlineNameIframeHTML(qp.id, '#fda4af', '10px', '72px')}</span>`
+            ? `&lt;span class=&quot;inline-flex items-center gap-1&quot;&gt;Cover Queen: ${inlineNameIframeHTML(qp.id, &#39;#fda4af&#39;, &#39;10px&#39;, &#39;72px&#39;)}&lt;/span&gt;`
             : `Cover Queen: ${escapeHTML(playerName(qi))}!`;
-        } else if (queenState.startsWith('covered_')) {
-          const qi = Number(queenState.split('_')[1]);
+        } else if (queenState.startsWith(&#39;covered_&#39;)) {
+          const qi = Number(queenState.split(&#39;_&#39;)[1]);
           const qp = orderedRoom[qi];
           qEl.innerHTML = qp
-            ? `<span class="inline-flex items-center gap-1">Queen: ${inlineNameIframeHTML(qp.id, '#fda4af', '10px', '72px')} (+3)</span>`
+            ? `&lt;span class=&quot;inline-flex items-center gap-1&quot;&gt;Queen: ${inlineNameIframeHTML(qp.id, &#39;#fda4af&#39;, &#39;10px&#39;, &#39;72px&#39;)} (+3)&lt;/span&gt;`
             : `Queen: ${escapeHTML(playerName(qi))} (+3)`;
         } else {
-          qEl.textContent = 'Queen: Board';
+          qEl.textContent = &#39;Queen: Board&#39;;
         }
       }
 
-      const roomBtn = document.getElementById('btn-mode-room');
-      const grid = document.getElementById('mode-grid');
-      grid.className = `grid gap-1 text-[10px] ${roomBtn.classList.contains('hidden') ? 'grid-cols-4' : 'grid-cols-5'}`;
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        const active = btn.getAttribute('data-mode') === mode;
-        btn.className = `mode-btn py-1 rounded-lg font-bold transition-colors ${active ? 'bg-amber-400 text-stone-950' : 'text-amber-100/80 hover:bg-white/10'}${btn.id === 'btn-mode-room' && btn.classList.contains('hidden') ? ' hidden' : ''}`;
+      const grid = document.getElementById(&#39;mode-grid&#39;);
+      const inF4T = F4T.connected;
+      document.getElementById(&#39;btn-mode-room&#39;).classList.toggle(&#39;hidden&#39;, !inF4T);
+      document.getElementById(&#39;btn-mode-l2&#39;).classList.toggle(&#39;hidden&#39;, inF4T);
+      document.getElementById(&#39;btn-mode-l3&#39;).classList.toggle(&#39;hidden&#39;, inF4T);
+      document.getElementById(&#39;btn-mode-l4&#39;).classList.toggle(&#39;hidden&#39;, inF4T);
+      grid.className = `grid gap-1 text-[10px] ${inF4T ? &#39;grid-cols-2&#39; : &#39;grid-cols-4&#39;}`;
+      document.querySelectorAll(&#39;.mode-btn&#39;).forEach(btn =&gt; {
+        if (btn.classList.contains(&#39;hidden&#39;)) return;
+        const active = btn.getAttribute(&#39;data-mode&#39;) === mode;
+        btn.className = `mode-btn py-1 rounded-lg font-bold transition-colors ${active ? &#39;bg-amber-400 text-stone-950&#39; : &#39;text-amber-100/80 hover:bg-white/10&#39;}`;
       });
-      document.getElementById('ai-diff-wrap').style.display = mode === 'ai' ? 'flex' : 'none';
-      document.getElementById('btn-names').style.display = mode === 'room' ? 'none' : 'flex';
+      document.getElementById(&#39;ai-diff-wrap&#39;).style.display = mode === &#39;ai&#39; ? &#39;flex&#39; : &#39;none&#39;;
+      const waitBanner = document.getElementById(&#39;room-wait-banner&#39;);
+      waitBanner.classList.toggle(&#39;hidden&#39;, !(mode === &#39;room&#39; &amp;&amp; inF4T &amp;&amp; F4T.participants.length &lt; 2));
 
-      const rp = document.getElementById('room-role-pill');
-      if (mode === 'room' && F4T.connected) {
+      const rp = document.getElementById(&#39;room-role-pill&#39;);
+      if (mode === &#39;room&#39; &amp;&amp; F4T.connected) {
         const my = F4T.getMySeatIndex();
-        const roleKey = `${my}:${turnIdx}:${phase}:${activeRoomP ? activeRoomP.id : ''}:${F4T.participants.length}`;
-        rp.classList.remove('hidden');
+        const roleKey = `${my}:${turnIdx}:${phase}:${activeRoomP ? activeRoomP.id : &#39;&#39;}:${F4T.participants.length}`;
+        rp.classList.remove(&#39;hidden&#39;);
         if (_uiKeys.role !== roleKey) {
           _uiKeys.role = roleKey;
-          if (my >= 0 && my < 4) {
-            if (turnIdx === my && phase === 'aim') {
-              rp.innerHTML = `<span class="text-emerald-300 font-extrabold">Your turn — flick!</span>`;
+          if (my &gt;= 0 &amp;&amp; my &lt; 4) {
+            if (turnIdx === my &amp;&amp; phase === &#39;aim&#39;) {
+              rp.innerHTML = `&lt;span class=&quot;text-emerald-300 font-extrabold&quot;&gt;Your turn — flick!&lt;/span&gt;`;
             } else if (activeRoomP) {
-              rp.innerHTML = `<span class="inline-flex items-center gap-1 text-amber-200/85">Waiting: ${inlineNameIframeHTML(activeRoomP.id, '#fde68a', '10px', '64px')}</span>`;
+              rp.innerHTML = `&lt;span class=&quot;inline-flex items-center gap-1 text-amber-200/85&quot;&gt;Waiting: ${inlineNameIframeHTML(activeRoomP.id, &#39;#fde68a&#39;, &#39;10px&#39;, &#39;64px&#39;)}&lt;/span&gt;`;
             } else {
               rp.textContent = `Room (${F4T.participants.length}/4)`;
             }
@@ -662,11 +628,11 @@
           }
         }
       } else {
-        rp.classList.add('hidden');
-        _uiKeys.role = '';
+        rp.classList.add(&#39;hidden&#39;);
+        _uiKeys.role = &#39;&#39;;
       }
 
-      document.getElementById('slider-label').textContent = seat.axis === 'x' ? 'Slide' : 'Up/Dn';
+      document.getElementById(&#39;slider-label&#39;).textContent = seat.axis === &#39;x&#39; ? &#39;Slide&#39; : &#39;Up/Dn&#39;;
       slider.disabled = !canLocalControl();
     }
 
@@ -674,59 +640,59 @@
     // 4. PHYSICS
     // =========================================================================
     function returnOneCoinToCenter(type) {
-      const c = coins.find(x => (type ? x.type === type : x.type !== 'queen') && x.pocketed);
+      const c = coins.find(x =&gt; (type ? x.type === type : x.type !== &#39;queen&#39;) &amp;&amp; x.pocketed);
       if (!c) return false;
       c.pocketed = false; c.vx = 0; c.vy = 0;
       const cx = SIZE / 2, cy = SIZE / 2;
-      for (let rad = 0; rad <= 85; rad += 14) {
-        for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+      for (let rad = 0; rad &lt;= 85; rad += 14) {
+        for (let a = 0; a &lt; Math.PI * 2; a += Math.PI / 4) {
           const tx = cx + Math.cos(a) * rad, ty = cy + Math.sin(a) * rad;
-          if (!coins.some(o => !o.pocketed && o !== c && Math.hypot(o.x - tx, o.y - ty) < COIN_R * 2.1)) { c.x = tx; c.y = ty; return true; }
+          if (!coins.some(o =&gt; !o.pocketed &amp;&amp; o !== c &amp;&amp; Math.hypot(o.x - tx, o.y - ty) &lt; COIN_R * 2.1)) { c.x = tx; c.y = ty; return true; }
         }
       }
       c.x = cx; c.y = cy; return true;
     }
 
     function executeShot(vx, vy, broadcast = false) {
-      if (!striker || phase === 'gameover') return;
+      if (!striker || phase === &#39;gameover&#39;) return;
       ensureAudio(); striker.vx = vx; striker.vy = vy;
       turnPocketed = { valid: 0, queen: false, foul: false };
-      phase = 'moving'; drag.active = false; remoteDrag.active = false;
+      phase = &#39;moving&#39;; drag.active = false; remoteDrag.active = false;
       lastShotByMe = broadcast;
       sfx.flick(Math.min(1, Math.hypot(vx, vy) / MAX_SPEED));
-      if (broadcast && mode === 'room') {
-        F4T.sendRoom({ type: 'SHOT', turn: turnIdx, sx: striker.x, sy: striker.y, vx, vy, coins: compactCoins() }, 'TCP');
+      if (broadcast &amp;&amp; mode === &#39;room&#39;) {
+        F4T.sendRoom({ type: &#39;SHOT&#39;, turn: turnIdx, sx: striker.x, sy: striker.y, vx, vy, coins: compactCoins() }, &#39;TCP&#39;);
       }
       updateUI();
     }
 
     function stepPhysics() {
-      if (phase !== 'moving') return;
-      const bodies = [...coins.filter(c => !c.pocketed)];
-      if (striker && !striker.pocketed) bodies.push(striker);
+      if (phase !== &#39;moving&#39;) return;
+      const bodies = [...coins.filter(c =&gt; !c.pocketed)];
+      if (striker &amp;&amp; !striker.pocketed) bodies.push(striker);
       const sub = 3;
-      for (let s = 0; s < sub; s++) {
+      for (let s = 0; s &lt; sub; s++) {
         for (const b of bodies) {
           b.x += b.vx / sub; b.y += b.vy / sub;
-          if (b.x - b.r < PLAY_MIN) { b.x = PLAY_MIN + b.r; b.vx = Math.abs(b.vx) * 0.78; sfx.wall(Math.abs(b.vx)); }
-          if (b.x + b.r > PLAY_MAX) { b.x = PLAY_MAX - b.r; b.vx = -Math.abs(b.vx) * 0.78; sfx.wall(Math.abs(b.vx)); }
-          if (b.y - b.r < PLAY_MIN) { b.y = PLAY_MIN + b.r; b.vy = Math.abs(b.vy) * 0.78; sfx.wall(Math.abs(b.vy)); }
-          if (b.y + b.r > PLAY_MAX) { b.y = PLAY_MAX - b.r; b.vy = -Math.abs(b.vy) * 0.78; sfx.wall(Math.abs(b.vy)); }
+          if (b.x - b.r &lt; PLAY_MIN) { b.x = PLAY_MIN + b.r; b.vx = Math.abs(b.vx) * 0.78; sfx.wall(Math.abs(b.vx)); }
+          if (b.x + b.r &gt; PLAY_MAX) { b.x = PLAY_MAX - b.r; b.vx = -Math.abs(b.vx) * 0.78; sfx.wall(Math.abs(b.vx)); }
+          if (b.y - b.r &lt; PLAY_MIN) { b.y = PLAY_MIN + b.r; b.vy = Math.abs(b.vy) * 0.78; sfx.wall(Math.abs(b.vy)); }
+          if (b.y + b.r &gt; PLAY_MAX) { b.y = PLAY_MAX - b.r; b.vy = -Math.abs(b.vy) * 0.78; sfx.wall(Math.abs(b.vy)); }
         }
-        for (let i = 0; i < bodies.length; i++) {
-          for (let j = i + 1; j < bodies.length; j++) {
+        for (let i = 0; i &lt; bodies.length; i++) {
+          for (let j = i + 1; j &lt; bodies.length; j++) {
             const a = bodies[i], b = bodies[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
-            if (dist > 0 && dist < minD) {
+            if (dist &gt; 0 &amp;&amp; dist &lt; minD) {
               const nx = dx / dist, ny = dy / dist, ov = minD - dist, tm = a.m + b.m;
               a.x -= nx * ov * (b.m / tm); a.y -= ny * ov * (b.m / tm);
               b.x += nx * ov * (a.m / tm); b.y += ny * ov * (a.m / tm);
               const va = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-              if (va < 0) {
+              if (va &lt; 0) {
                 const imp = -(1 + 0.86) * va / (1 / a.m + 1 / b.m);
                 a.vx -= (imp / a.m) * nx; a.vy -= (imp / a.m) * ny;
                 b.vx += (imp / b.m) * nx; b.vy += (imp / b.m) * ny;
                 const now = performance.now();
-                if (now - lastClack > 35 && Math.abs(va) > 0.7) { sfx.clack(Math.abs(va)); lastClack = now; }
+                if (now - lastClack &gt; 35 &amp;&amp; Math.abs(va) &gt; 0.7) { sfx.clack(Math.abs(va)); lastClack = now; }
               }
             }
           }
@@ -735,18 +701,18 @@
       let moving = false;
       for (const b of bodies) {
         b.vx *= FRICTION; b.vy *= FRICTION;
-        if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; } else moving = true;
+        if (Math.hypot(b.vx, b.vy) &lt; 0.08) { b.vx = 0; b.vy = 0; } else moving = true;
         for (const p of POCKETS) {
-          if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R - 1) {
+          if (Math.hypot(b.x - p.x, b.y - p.y) &lt; POCKET_R - 1) {
             b.pocketed = true; b.vx = 0; b.vy = 0;
             pocketAnims.push({ x: p.x, y: p.y, r: b.r, t: 0, type: b.type });
-            if (b.type === 'striker') { turnPocketed.foul = true; sfx.foul(); }
-            else if (b.type === 'queen') { turnPocketed.queen = true; sfx.pocket(); }
+            if (b.type === &#39;striker&#39;) { turnPocketed.foul = true; sfx.foul(); }
+            else if (b.type === &#39;queen&#39;) { turnPocketed.queen = true; sfx.pocket(); }
             else {
               sfx.pocket();
               if (isFFA) { turnPocketed.valid++; scores[turnIdx]++; }
               else {
-                const myColor = turnIdx === 0 ? 'white' : 'black';
+                const myColor = turnIdx === 0 ? &#39;white&#39; : &#39;black&#39;;
                 if (b.type === myColor) { turnPocketed.valid++; scores[turnIdx]++; }
                 else scores[turnIdx === 0 ? 1 : 0]++;
               }
@@ -759,54 +725,54 @@
     }
 
     function finishTurn() {
-      let keep = false, toast = '';
+      let keep = false, toast = &#39;&#39;;
       if (turnPocketed.queen) {
-        if (turnPocketed.valid > 0 && !turnPocketed.foul) { queenState = `covered_${turnIdx}`; scores[turnIdx] += 3; toast = 'Queen covered! +3'; keep = true; }
-        else if (turnPocketed.foul) { returnOneCoinToCenter('queen'); queenState = 'board'; toast = 'Foul! Queen reset.'; }
-        else { queenState = `pending_${turnIdx}`; toast = 'Cover the Queen next shot!'; keep = true; }
+        if (turnPocketed.valid &gt; 0 &amp;&amp; !turnPocketed.foul) { queenState = `covered_${turnIdx}`; scores[turnIdx] += 3; toast = &#39;Queen covered! +3&#39;; keep = true; }
+        else if (turnPocketed.foul) { returnOneCoinToCenter(&#39;queen&#39;); queenState = &#39;board&#39;; toast = &#39;Foul! Queen reset.&#39;; }
+        else { queenState = `pending_${turnIdx}`; toast = &#39;Cover the Queen next shot!&#39;; keep = true; }
       } else if (queenState === `pending_${turnIdx}`) {
-        if (turnPocketed.valid > 0 && !turnPocketed.foul) { queenState = `covered_${turnIdx}`; scores[turnIdx] += 3; toast = 'Queen covered! +3'; }
-        else { returnOneCoinToCenter('queen'); queenState = 'board'; toast = 'Queen returned to center.'; }
+        if (turnPocketed.valid &gt; 0 &amp;&amp; !turnPocketed.foul) { queenState = `covered_${turnIdx}`; scores[turnIdx] += 3; toast = &#39;Queen covered! +3&#39;; }
+        else { returnOneCoinToCenter(&#39;queen&#39;); queenState = &#39;board&#39;; toast = &#39;Queen returned to center.&#39;; }
       }
       if (turnPocketed.foul) {
-        const ret = returnOneCoinToCenter(isFFA ? null : (turnIdx === 0 ? 'white' : 'black'));
+        const ret = returnOneCoinToCenter(isFFA ? null : (turnIdx === 0 ? &#39;white&#39; : &#39;black&#39;));
         if (ret) scores[turnIdx] = Math.max(0, scores[turnIdx] - 1);
-        keep = false; toast = ret ? 'Foul! Striker sunk (-1).' : 'Foul! Striker sunk.';
-      } else if (turnPocketed.valid > 0) { keep = true; if (!toast) toast = 'Nice shot! Go again!'; }
+        keep = false; toast = ret ? &#39;Foul! Striker sunk (-1).&#39; : &#39;Foul! Striker sunk.&#39;;
+      } else if (turnPocketed.valid &gt; 0) { keep = true; if (!toast) toast = &#39;Nice shot! Go again!&#39;; }
 
-      const lw = coins.filter(c => c.type === 'white' && !c.pocketed).length;
-      const lb = coins.filter(c => c.type === 'black' && !c.pocketed).length;
-      if (isFFA ? (lw === 0 && lb === 0) : (lw === 0 || lb === 0)) {
-        phase = 'gameover';
+      const lw = coins.filter(c =&gt; c.type === &#39;white&#39; &amp;&amp; !c.pocketed).length;
+      const lb = coins.filter(c =&gt; c.type === &#39;black&#39; &amp;&amp; !c.pocketed).length;
+      if (isFFA ? (lw === 0 &amp;&amp; lb === 0) : (lw === 0 || lb === 0)) {
+        phase = &#39;gameover&#39;;
         renderWinOverlay();
         sfx.win(); updateUI();
-        if (mode === 'room' && (lastShotByMe || F4T.isOwner())) F4T.sendRoom(makeStateSnapshot(), 'TCP');
+        if (mode === &#39;room&#39; &amp;&amp; (lastShotByMe || F4T.isOwner())) F4T.sendRoom(makeStateSnapshot(), &#39;TCP&#39;);
         return;
       }
       if (!keep) turnIdx = (turnIdx + 1) % playerCount;
       if (toast) showBoardToast(toast);
-      phase = (mode === 'ai' && turnIdx === 1) ? 'ai_thinking' : 'aim';
+      phase = (mode === &#39;ai&#39; &amp;&amp; turnIdx === 1) ? &#39;ai_thinking&#39; : &#39;aim&#39;;
       placeStriker(300); updateUI();
-      if (mode === 'room' && (lastShotByMe || F4T.isOwner())) F4T.sendRoom(makeStateSnapshot(), 'TCP');
-      if (phase === 'ai_thinking') aiTimer = setTimeout(runAiTurn, 750);
+      if (mode === &#39;room&#39; &amp;&amp; (lastShotByMe || F4T.isOwner())) F4T.sendRoom(makeStateSnapshot(), &#39;TCP&#39;);
+      if (phase === &#39;ai_thinking&#39;) aiTimer = setTimeout(runAiTurn, 750);
     }
 
     function runAiTurn() {
-      if (phase !== 'ai_thinking') return;
-      const targets = coins.filter(c => !c.pocketed && (c.type === 'black' || (queenState === 'board' && c.type === 'queen')));
-      if (!targets.length) { phase = 'aim'; return; }
+      if (phase !== &#39;ai_thinking&#39;) return;
+      const targets = coins.filter(c =&gt; !c.pocketed &amp;&amp; (c.type === &#39;black&#39; || (queenState === &#39;board&#39; &amp;&amp; c.type === &#39;queen&#39;)));
+      if (!targets.length) { phase = &#39;aim&#39;; return; }
       let best = null, bs = -1e9;
       for (const c of targets) for (const p of POCKETS) {
         const dx = p.x - c.x, dy = p.y - c.y, dcp = Math.hypot(dx, dy), nx = dx / dcp, ny = dy / dcp;
         const gx = c.x - nx * (COIN_R + STRIKER_R), gy = c.y - ny * (COIN_R + STRIKER_R);
         const sx = Math.max(BASE_MIN, Math.min(BASE_MAX, gx - nx * 40));
-        if (gy <= BASE_LOW + 18) continue;
+        if (gy &lt;= BASE_LOW + 18) continue;
         const sdx = gx - sx, sdy = gy - BASE_LOW, dsg = Math.hypot(sdx, sdy);
-        const val = ((sdx / dsg) * nx + (sdy / dsg) * ny) * 120 - dcp * 0.25 - dsg * 0.08 + (c.type === 'queen' ? 15 : 0);
-        if (val > bs) { bs = val; best = { sx, dx: sdx / dsg, dy: sdy / dsg, dist: dsg + dcp }; }
+        const val = ((sdx / dsg) * nx + (sdy / dsg) * ny) * 120 - dcp * 0.25 - dsg * 0.08 + (c.type === &#39;queen&#39; ? 15 : 0);
+        if (val &gt; bs) { bs = val; best = { sx, dx: sdx / dsg, dy: sdy / dsg, dist: dsg + dcp }; }
       }
       if (!best) { const c = targets[0], a = Math.atan2(c.y - BASE_LOW, c.x - 300); best = { sx: 300, dx: Math.cos(a), dy: Math.sin(a), dist: 280 }; }
-      const j = (Math.random() - 0.5) * (aiDiff === 'easy' ? 0.14 : aiDiff === 'medium' ? 0.055 : 0.015);
+      const j = (Math.random() - 0.5) * (aiDiff === &#39;easy&#39; ? 0.14 : aiDiff === &#39;medium&#39; ? 0.055 : 0.015);
       const spd = Math.min(MAX_SPEED, Math.max(9.5, 9 + best.dist * 0.02));
       placeStriker(best.sx);
       executeShot((best.dx * Math.cos(j) - best.dy * Math.sin(j)) * spd, (best.dx * Math.sin(j) + best.dy * Math.cos(j)) * spd, false);
@@ -817,26 +783,26 @@
     // =========================================================================
     function drawBoard() {
       const fg = ctx.createLinearGradient(0, 0, SIZE, SIZE);
-      fg.addColorStop(0, '#4a2511'); fg.addColorStop(0.5, '#2f1609'); fg.addColorStop(1, '#3d1d0c');
+      fg.addColorStop(0, &#39;#4a2511&#39;); fg.addColorStop(0.5, &#39;#2f1609&#39;); fg.addColorStop(1, &#39;#3d1d0c&#39;);
       ctx.fillStyle = fg; ctx.fillRect(0, 0, SIZE, SIZE);
-      ctx.strokeStyle = 'rgba(217,164,65,0.45)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = &#39;rgba(217,164,65,0.45)&#39;; ctx.lineWidth = 2;
       ctx.strokeRect(MARGIN - 2, MARGIN - 2, SIZE - MARGIN * 2 + 4, SIZE - MARGIN * 2 + 4);
 
       const surf = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 40, SIZE / 2, SIZE / 2, 390);
-      surf.addColorStop(0, '#fae8c8'); surf.addColorStop(0.7, '#eed09d'); surf.addColorStop(1, '#d8b074');
+      surf.addColorStop(0, &#39;#fae8c8&#39;); surf.addColorStop(0.7, &#39;#eed09d&#39;); surf.addColorStop(1, &#39;#d8b074&#39;);
       ctx.fillStyle = surf; ctx.fillRect(PLAY_MIN, PLAY_MIN, PLAY_MAX - PLAY_MIN, PLAY_MAX - PLAY_MIN);
 
-      ctx.strokeStyle = 'rgba(130, 82, 32, 0.05)'; ctx.lineWidth = 1;
-      for (let i = PLAY_MIN; i < PLAY_MAX; i += 14) { ctx.beginPath(); ctx.moveTo(PLAY_MIN, i); ctx.lineTo(PLAY_MAX, i + Math.sin(i * 0.05) * 3); ctx.stroke(); }
+      ctx.strokeStyle = &#39;rgba(130, 82, 32, 0.05)&#39;; ctx.lineWidth = 1;
+      for (let i = PLAY_MIN; i &lt; PLAY_MAX; i += 14) { ctx.beginPath(); ctx.moveTo(PLAY_MIN, i); ctx.lineTo(PLAY_MAX, i + Math.sin(i * 0.05) * 3); ctx.stroke(); }
 
       for (const p of POCKETS) {
         ctx.beginPath(); ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
         const pg = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, POCKET_R);
-        pg.addColorStop(0, '#090604'); pg.addColorStop(0.8, '#1a110b'); pg.addColorStop(1, '#5a3a1e');
+        pg.addColorStop(0, &#39;#090604&#39;); pg.addColorStop(0.8, &#39;#1a110b&#39;); pg.addColorStop(1, &#39;#5a3a1e&#39;);
         ctx.fillStyle = pg; ctx.fill();
       }
 
-      ctx.strokeStyle = 'rgba(66, 32, 6, 0.42)'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = &#39;rgba(66, 32, 6, 0.42)&#39;; ctx.lineWidth = 1.6;
       for (const [x1, y1, x2, y2] of [[106,106,210,210],[494,106,390,210],[106,494,210,390],[494,494,390,390]]) {
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
         const a = Math.atan2(y1 - y2, x1 - x2);
@@ -847,33 +813,33 @@
       }
 
       ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, 68, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(66, 32, 6, 0.55)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = &#39;rgba(66, 32, 6, 0.55)&#39;; ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, 62, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(185, 28, 28, 0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = &#39;rgba(185, 28, 28, 0.45)&#39;; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, COIN_R + 2, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(185, 28, 28, 0.25)'; ctx.fill();
-      ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = &#39;rgba(185, 28, 28, 0.25)&#39;; ctx.fill();
+      ctx.strokeStyle = &#39;#991b1b&#39;; ctx.lineWidth = 1.8; ctx.stroke();
 
       // Clean non-overlapping 4-side baselines
-      for (let i = 0; i < 4; i++) {
-        const s = SEATS[i], exists = i < playerCount, active = exists && i === turnIdx && phase === 'aim';
-        ctx.strokeStyle = active ? s.color : (exists ? 'rgba(66, 32, 6, 0.45)' : 'rgba(66, 32, 6, 0.16)');
+      for (let i = 0; i &lt; 4; i++) {
+        const s = SEATS[i], exists = i &lt; playerCount, active = exists &amp;&amp; i === turnIdx &amp;&amp; phase === &#39;aim&#39;;
+        ctx.strokeStyle = active ? s.color : (exists ? &#39;rgba(66, 32, 6, 0.45)&#39; : &#39;rgba(66, 32, 6, 0.16)&#39;);
         ctx.lineWidth = active ? 2.6 : 1.3;
-        if (s.axis === 'x') {
+        if (s.axis === &#39;x&#39;) {
           ctx.beginPath(); ctx.moveTo(BASE_MIN, s.fixed - 12); ctx.lineTo(BASE_MAX, s.fixed - 12); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(BASE_MIN, s.fixed + 12); ctx.lineTo(BASE_MAX, s.fixed + 12); ctx.stroke();
           for (const ex of [BASE_MIN, BASE_MAX]) {
             ctx.beginPath(); ctx.arc(ex, s.fixed, 12, 0, Math.PI * 2);
-            ctx.fillStyle = active ? s.color : '#991b1b'; ctx.fill();
-            ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.fillStyle = active ? s.color : &#39;#991b1b&#39;; ctx.fill();
+            ctx.strokeStyle = &#39;#422006&#39;; ctx.lineWidth = 1.4; ctx.stroke();
           }
         } else {
           ctx.beginPath(); ctx.moveTo(s.fixed - 12, BASE_MIN); ctx.lineTo(s.fixed - 12, BASE_MAX); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(s.fixed + 12, BASE_MIN); ctx.lineTo(s.fixed + 12, BASE_MAX); ctx.stroke();
           for (const ey of [BASE_MIN, BASE_MAX]) {
             ctx.beginPath(); ctx.arc(s.fixed, ey, 12, 0, Math.PI * 2);
-            ctx.fillStyle = active ? s.color : '#991b1b'; ctx.fill();
-            ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.fillStyle = active ? s.color : &#39;#991b1b&#39;; ctx.fill();
+            ctx.strokeStyle = &#39;#422006&#39;; ctx.lineWidth = 1.4; ctx.stroke();
           }
         }
       }
@@ -882,55 +848,55 @@
     function drawCoin(b) {
       ctx.save();
       ctx.beginPath(); ctx.arc(b.x + 1.5, b.y + 2.5, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
+      ctx.fillStyle = &#39;rgba(0,0,0,0.28)&#39;; ctx.fill();
       const g = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1, b.x, b.y, b.r);
-      if (b.type === 'white') { g.addColorStop(0, '#fffdf7'); g.addColorStop(0.75, '#f2e0ba'); g.addColorStop(1, '#c8a970'); ctx.strokeStyle = '#8b6a37'; }
-      else if (b.type === 'black') { g.addColorStop(0, '#5a534c'); g.addColorStop(0.65, '#221e1b'); g.addColorStop(1, '#0c0a09'); ctx.strokeStyle = '#09090b'; }
-      else if (b.type === 'queen') { g.addColorStop(0, '#fb7185'); g.addColorStop(0.55, '#dc2626'); g.addColorStop(1, '#7f1d1d'); ctx.strokeStyle = '#450a0a'; }
-      else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.68, '#fef3c7'); g.addColorStop(1, activeSeat().color); ctx.strokeStyle = '#78350f'; }
+      if (b.type === &#39;white&#39;) { g.addColorStop(0, &#39;#fffdf7&#39;); g.addColorStop(0.75, &#39;#f2e0ba&#39;); g.addColorStop(1, &#39;#c8a970&#39;); ctx.strokeStyle = &#39;#8b6a37&#39;; }
+      else if (b.type === &#39;black&#39;) { g.addColorStop(0, &#39;#5a534c&#39;); g.addColorStop(0.65, &#39;#221e1b&#39;); g.addColorStop(1, &#39;#0c0a09&#39;); ctx.strokeStyle = &#39;#09090b&#39;; }
+      else if (b.type === &#39;queen&#39;) { g.addColorStop(0, &#39;#fb7185&#39;); g.addColorStop(0.55, &#39;#dc2626&#39;); g.addColorStop(1, &#39;#7f1d1d&#39;); ctx.strokeStyle = &#39;#450a0a&#39;; }
+      else { g.addColorStop(0, &#39;#ffffff&#39;); g.addColorStop(0.68, &#39;#fef3c7&#39;); g.addColorStop(1, activeSeat().color); ctx.strokeStyle = &#39;#78350f&#39;; }
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = b.type === 'striker' ? 2.2 : 1.3; ctx.stroke();
+      ctx.lineWidth = b.type === &#39;striker&#39; ? 2.2 : 1.3; ctx.stroke();
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.62, 0, Math.PI * 2);
-      ctx.strokeStyle = b.type === 'black' ? 'rgba(255,255,255,0.2)' : 'rgba(120,53,15,0.32)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = b.type === &#39;black&#39; ? &#39;rgba(255,255,255,0.2)&#39; : &#39;rgba(120,53,15,0.32)&#39;; ctx.lineWidth = 1; ctx.stroke();
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.28, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
 
     function drawAimOverlay() {
       const aim = drag.active ? drag : (remoteDrag.active ? remoteDrag : null);
-      if (!aim || !striker || aim.power < 8) return;
+      if (!aim || !striker || aim.power &lt; 8) return;
       const ratio = Math.min(1, aim.power / MAX_PULL), nx = aim.dx / aim.power, ny = aim.dy / aim.power;
       ctx.save();
       ctx.beginPath(); ctx.moveTo(striker.x, striker.y);
       ctx.lineTo(striker.x - nx * aim.power * 0.7, striker.y - ny * aim.power * 0.7);
-      ctx.strokeStyle = 'rgba(220, 38, 38, 0.75)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = &#39;rgba(220, 38, 38, 0.75)&#39;; ctx.lineWidth = 3; ctx.stroke();
       ctx.setLineDash([7, 7]);
       ctx.beginPath(); ctx.moveTo(striker.x + nx * striker.r, striker.y + ny * striker.r);
       ctx.lineTo(striker.x + nx * (85 + ratio * 220), striker.y + ny * (85 + ratio * 220));
       ctx.strokeStyle = `rgba(17, 24, 39, ${0.45 + ratio * 0.45})`; ctx.lineWidth = 2.6; ctx.stroke();
       ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(striker.x, striker.y, striker.r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-      ctx.strokeStyle = ratio > 0.75 ? '#dc2626' : ratio > 0.4 ? '#d97706' : '#16a34a'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = ratio &gt; 0.75 ? &#39;#dc2626&#39; : ratio &gt; 0.4 ? &#39;#d97706&#39; : &#39;#16a34a&#39;; ctx.lineWidth = 4; ctx.stroke();
       ctx.restore();
     }
 
     function render() {
       ctx.clearRect(0, 0, SIZE, SIZE); drawBoard();
-      pocketAnims = pocketAnims.filter(a => a.t < 1);
+      pocketAnims = pocketAnims.filter(a =&gt; a.t &lt; 1);
       for (const a of pocketAnims) {
         a.t += 0.08; ctx.save(); ctx.globalAlpha = 1 - a.t;
         ctx.beginPath(); ctx.arc(a.x, a.y, a.r * (1 - a.t * 0.6), 0, Math.PI * 2);
-        ctx.fillStyle = a.type === 'queen' ? '#dc2626' : a.type === 'white' ? '#fff8e7' : '#222';
+        ctx.fillStyle = a.type === &#39;queen&#39; ? &#39;#dc2626&#39; : a.type === &#39;white&#39; ? &#39;#fff8e7&#39; : &#39;#222&#39;;
         ctx.fill(); ctx.restore();
       }
       for (const c of coins) if (!c.pocketed) drawCoin(c);
-      if (striker && !striker.pocketed) drawCoin(striker);
+      if (striker &amp;&amp; !striker.pocketed) drawCoin(striker);
       drawAimOverlay();
     }
     function loop() { stepPhysics(); render(); requestAnimationFrame(loop); }
 
     // =========================================================================
-    // 6. INPUT & CONTROLS
+    // 6. INPUT &amp; CONTROLS
     // =========================================================================
     function getBoardCoords(e) {
       const rect = canvas.getBoundingClientRect();
@@ -938,7 +904,7 @@
       return { x: ((pt.clientX - rect.left) / rect.width) * SIZE, y: ((pt.clientY - rect.top) / rect.height) * SIZE };
     }
     function onPointerDown(e) {
-      if (e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+      if (e.target &amp;&amp; [&#39;INPUT&#39;,&#39;TEXTAREA&#39;,&#39;SELECT&#39;].includes(e.target.tagName)) return;
       if (!canLocalControl() || !striker) return;
       ensureAudio(); const pt = getBoardCoords(e);
       drag.active = true; drag.startX = pt.x; drag.startY = pt.y; drag.dx = 0; drag.dy = 0; drag.power = 0;
@@ -947,54 +913,54 @@
       if (!drag.active || !striker) return;
       e.preventDefault(); const pt = getBoardCoords(e);
       const rdx = drag.startX - pt.x, rdy = drag.startY - pt.y, d = Math.hypot(rdx, rdy), c = Math.min(MAX_PULL, d);
-      drag.power = c; drag.dx = d > 0 ? (rdx / d) * c : 0; drag.dy = d > 0 ? (rdy / d) * c : 0;
-      document.getElementById('power-readout').textContent = `${Math.round((c / MAX_PULL) * 100)}%`;
-      if (mode === 'room') {
+      drag.power = c; drag.dx = d &gt; 0 ? (rdx / d) * c : 0; drag.dy = d &gt; 0 ? (rdy / d) * c : 0;
+      document.getElementById(&#39;power-readout&#39;).textContent = `${Math.round((c / MAX_PULL) * 100)}%`;
+      if (mode === &#39;room&#39;) {
         const now = performance.now();
-        if (now - lastUdpAim > 45) {
+        if (now - lastUdpAim &gt; 45) {
           lastUdpAim = now;
-          F4T.sendRoom({ type: 'AIM', active: true, dx: drag.dx, dy: drag.dy, power: drag.power, turn: turnIdx }, 'UDP');
+          F4T.sendRoom({ type: &#39;AIM&#39;, active: true, dx: drag.dx, dy: drag.dy, power: drag.power, turn: turnIdx }, &#39;UDP&#39;);
         }
       }
     }
     function onPointerUp() {
       if (!drag.active || !striker) return;
-      const p = drag.power; document.getElementById('power-readout').textContent = 'Aim';
-      if (p >= 10) { const s = (p / MAX_PULL) * MAX_SPEED; executeShot((drag.dx / p) * s, (drag.dy / p) * s, true); }
+      const p = drag.power; document.getElementById(&#39;power-readout&#39;).textContent = &#39;Aim&#39;;
+      if (p &gt;= 10) { const s = (p / MAX_PULL) * MAX_SPEED; executeShot((drag.dx / p) * s, (drag.dy / p) * s, true); }
       else {
         drag.active = false;
-        if (mode === 'room') F4T.sendRoom({ type: 'AIM', active: false, turn: turnIdx }, 'UDP');
+        if (mode === &#39;room&#39;) F4T.sendRoom({ type: &#39;AIM&#39;, active: false, turn: turnIdx }, &#39;UDP&#39;);
       }
     }
-    canvas.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-    canvas.addEventListener('touchstart', onPointerDown, { passive: false });
-    window.addEventListener('touchmove', onPointerMove, { passive: false });
-    window.addEventListener('touchend', onPointerUp);
+    canvas.addEventListener(&#39;mousedown&#39;, onPointerDown);
+    window.addEventListener(&#39;mousemove&#39;, onPointerMove);
+    window.addEventListener(&#39;mouseup&#39;, onPointerUp);
+    canvas.addEventListener(&#39;touchstart&#39;, onPointerDown, { passive: false });
+    window.addEventListener(&#39;touchmove&#39;, onPointerMove, { passive: false });
+    window.addEventListener(&#39;touchend&#39;, onPointerUp);
 
-    slider.addEventListener('input', () => {
+    slider.addEventListener(&#39;input&#39;, () =&gt; {
       if (!canLocalControl() || !striker) return;
       const v = Number(slider.value); placeStriker(v);
-      if (mode === 'room') {
+      if (mode === &#39;room&#39;) {
         const now = performance.now();
-        if (now - lastUdpSlide > 40) {
+        if (now - lastUdpSlide &gt; 40) {
           lastUdpSlide = now;
-          F4T.sendRoom({ type: 'SLIDE', pos: v, turn: turnIdx }, 'UDP');
+          F4T.sendRoom({ type: &#39;SLIDE&#39;, pos: v, turn: turnIdx }, &#39;UDP&#39;);
         }
       }
     });
-    slider.addEventListener('change', () => {
-      if (!canLocalControl() || !striker || mode !== 'room') return;
-      F4T.sendRoom({ type: 'SLIDE', pos: Number(slider.value), turn: turnIdx }, 'TCP');
+    slider.addEventListener(&#39;change&#39;, () =&gt; {
+      if (!canLocalControl() || !striker || mode !== &#39;room&#39;) return;
+      F4T.sendRoom({ type: &#39;SLIDE&#39;, pos: Number(slider.value), turn: turnIdx }, &#39;TCP&#39;);
     });
 
-    document.addEventListener('keydown', e => {
+    document.addEventListener(&#39;keydown&#39;, e =&gt; {
       if (!canLocalControl() || !striker) return;
-      const cur = activeSeat().axis === 'x' ? striker.x : striker.y;
-      if (['ArrowLeft','a','A','ArrowUp','w','W'].includes(e.key)) { placeStriker(cur - 10); if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', pos: activeSeat().axis === 'x' ? striker.x : striker.y, turn: turnIdx }, 'UDP'); }
-      else if (['ArrowRight','d','D','ArrowDown','s','S'].includes(e.key)) { placeStriker(cur + 10); if (mode === 'room') F4T.sendRoom({ type: 'SLIDE', pos: activeSeat().axis === 'x' ? striker.x : striker.y, turn: turnIdx }, 'UDP'); }
-      else if (e.key === 'r' || e.key === 'R') resetGame(true);
+      const cur = activeSeat().axis === &#39;x&#39; ? striker.x : striker.y;
+      if ([&#39;ArrowLeft&#39;,&#39;a&#39;,&#39;A&#39;,&#39;ArrowUp&#39;,&#39;w&#39;,&#39;W&#39;].includes(e.key)) { placeStriker(cur - 10); if (mode === &#39;room&#39;) F4T.sendRoom({ type: &#39;SLIDE&#39;, pos: activeSeat().axis === &#39;x&#39; ? striker.x : striker.y, turn: turnIdx }, &#39;UDP&#39;); }
+      else if ([&#39;ArrowRight&#39;,&#39;d&#39;,&#39;D&#39;,&#39;ArrowDown&#39;,&#39;s&#39;,&#39;S&#39;].includes(e.key)) { placeStriker(cur + 10); if (mode === &#39;room&#39;) F4T.sendRoom({ type: &#39;SLIDE&#39;, pos: activeSeat().axis === &#39;x&#39; ? striker.x : striker.y, turn: turnIdx }, &#39;UDP&#39;); }
+      else if (e.key === &#39;r&#39; || e.key === &#39;R&#39;) resetGame(true);
     });
 
     function sizeCanvas() {
@@ -1002,148 +968,154 @@
       canvas.width = SIZE * dpr; canvas.height = SIZE * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener('resize', sizeCanvas);
+    window.addEventListener(&#39;resize&#39;, sizeCanvas);
     sizeCanvas();
 
-    document.getElementById('btn-new').addEventListener('click', () => resetGame(true));
-    document.getElementById('btn-play-again').addEventListener('click', () => resetGame(true));
-    document.getElementById('btn-rules').addEventListener('click', () => document.getElementById('rules-modal').classList.remove('hidden'));
-    document.getElementById('btn-close-rules').addEventListener('click', () => document.getElementById('rules-modal').classList.add('hidden'));
-    document.getElementById('rules-modal').addEventListener('click', e => { if (e.target.id === 'rules-modal') e.target.classList.add('hidden'); });
-    document.getElementById('btn-names').addEventListener('click', openNamesModal);
-    document.getElementById('scoreboard').addEventListener('click', e => {
-      if (e.target.closest('[data-edit-names="1"]')) openNamesModal();
-    });
-    document.getElementById('btn-close-names').addEventListener('click', () => document.getElementById('names-modal').classList.add('hidden'));
-    document.getElementById('names-modal').addEventListener('click', e => { if (e.target.id === 'names-modal') e.target.classList.add('hidden'); });
-    document.getElementById('btn-reset-names').addEventListener('click', () => {
-      customNames = [...DEFAULT_NAMES];
-      saveCustomNames();
-      document.getElementById('names-modal').classList.add('hidden');
-      updateUI();
-      showBoardToast('Names reset to defaults');
-    });
-    document.getElementById('names-form').addEventListener('submit', e => {
-      e.preventDefault();
-      document.querySelectorAll('.name-input').forEach(inp => {
-        const idx = Number(inp.getAttribute('data-seat'));
-        customNames[idx] = inp.value.trim().slice(0, 14);
-      });
-      saveCustomNames();
-      document.getElementById('names-modal').classList.add('hidden');
-      updateUI();
-      showBoardToast('Player names updated!');
-    });
-    document.getElementById('btn-mute').addEventListener('click', () => {
+    document.getElementById(&#39;btn-new&#39;).addEventListener(&#39;click&#39;, () =&gt; resetGame(true));
+    document.getElementById(&#39;btn-play-again&#39;).addEventListener(&#39;click&#39;, () =&gt; resetGame(true));
+    document.getElementById(&#39;btn-rules&#39;).addEventListener(&#39;click&#39;, () =&gt; document.getElementById(&#39;rules-modal&#39;).classList.remove(&#39;hidden&#39;));
+    document.getElementById(&#39;btn-close-rules&#39;).addEventListener(&#39;click&#39;, () =&gt; document.getElementById(&#39;rules-modal&#39;).classList.add(&#39;hidden&#39;));
+    document.getElementById(&#39;rules-modal&#39;).addEventListener(&#39;click&#39;, e =&gt; { if (e.target.id === &#39;rules-modal&#39;) e.target.classList.add(&#39;hidden&#39;); });
+
+    document.getElementById(&#39;btn-mute&#39;).addEventListener(&#39;click&#39;, () =&gt; {
       ensureAudio(); userMuted = !userMuted;
-      document.getElementById('btn-mute').innerHTML = `<i data-lucide="${userMuted ? 'volume-x' : 'volume-2'}" class="w-3.5 h-3.5"></i>`;
+      document.getElementById(&#39;btn-mute&#39;).innerHTML = `&lt;i data-lucide=&quot;${userMuted ? &#39;volume-x&#39; : &#39;volume-2&#39;}&quot; class=&quot;w-3.5 h-3.5&quot;&gt;&lt;/i&gt;`;
       lucide.createIcons();
     });
-    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    document.getElementById(&#39;btn-fullscreen&#39;).addEventListener(&#39;click&#39;, () =&gt; {
       const fs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fs) (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
+      if (fs) (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() =&gt; {});
       else {
         const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-        if (req) Promise.resolve(req.call(document.documentElement)).catch(() => showBoardToast('Board auto-fits this screen!'));
+        if (req) Promise.resolve(req.call(document.documentElement)).catch(() =&gt; showBoardToast(&#39;Board auto-fits this screen!&#39;));
       }
     });
-    document.addEventListener('fullscreenchange', () => {
-      const btn = document.getElementById('btn-fullscreen');
-      btn.innerHTML = `<i data-lucide="${document.fullscreenElement ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5"></i>`;
+    document.addEventListener(&#39;fullscreenchange&#39;, () =&gt; {
+      const btn = document.getElementById(&#39;btn-fullscreen&#39;);
+      btn.innerHTML = `&lt;i data-lucide=&quot;${document.fullscreenElement ? &#39;minimize-2&#39; : &#39;maximize-2&#39;}&quot; class=&quot;w-3.5 h-3.5&quot;&gt;&lt;/i&gt;`;
       lucide.createIcons(); sizeCanvas();
     });
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const next = btn.getAttribute('data-mode');
+    document.querySelectorAll(&#39;.mode-btn&#39;).forEach(btn =&gt; {
+      btn.addEventListener(&#39;click&#39;, () =&gt; {
+        const next = btn.getAttribute(&#39;data-mode&#39;);
         mode = next;
-        if (next === 'room' && F4T.connected && !F4T.isOwner()) {
+        if (next === &#39;room&#39; &amp;&amp; F4T.connected &amp;&amp; !F4T.isOwner()) {
           const owner = F4T.getOwner();
-          if (owner) F4T.sendRoom({ type: 'REQUEST_STATE' }, 'TCP', owner.id);
+          if (owner) F4T.sendRoom({ type: &#39;REQUEST_STATE&#39; }, &#39;TCP&#39;, owner.id);
           updateUI();
         } else {
-          resetGame(next === 'room');
+          resetGame(next === &#39;room&#39;);
         }
       });
     });
-    document.getElementById('ai-diff').addEventListener('change', e => { aiDiff = e.target.value; });
+    document.getElementById(&#39;ai-diff&#39;).addEventListener(&#39;change&#39;, e =&gt; { aiDiff = e.target.value; });
 
     // =========================================================================
-    // 7. FREE4TALK MESSAGE HANDLER & READY HANDSHAKE
+    // 7. FREE4TALK MESSAGE HANDLER &amp; READY HANDSHAKE
     // =========================================================================
-    window.addEventListener('message', (event) => {
+    window.addEventListener(&#39;message&#39;, (event) =&gt; {
       if (event.source !== window.parent || event.origin !== F4T.origin) return;
       const msg = event.data;
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.cmd === 'ME' && msg.data) {
+      if (!msg || typeof msg !== &#39;object&#39;) return;
+      if (msg.cmd === &#39;ME&#39; &amp;&amp; msg.data) {
+        const firstConnect = !F4T.connected;
         F4T.connected = true; F4T.me = msg.data;
-        document.getElementById('f4t-badge').textContent = `Free4Talk · ${msg.data.role || 'Live'}`;
-        document.getElementById('btn-mode-room').classList.remove('hidden');
+        document.getElementById(&#39;f4t-badge&#39;).textContent = `Free4Talk · ${msg.data.role || &#39;Live&#39;}`;
+        if (firstConnect) {
+          mode = &#39;room&#39;;
+          playerCount = Math.max(2, Math.min(4, F4T.participants.length || 2));
+          isFFA = playerCount &gt;= 3;
+        }
         updateUI();
-      } else if (msg.cmd === 'PARTICIPANT_LIST' && Array.isArray(msg.data)) {
+      } else if (msg.cmd === &#39;PARTICIPANT_LIST&#39; &amp;&amp; Array.isArray(msg.data)) {
         const prevLen = F4T.participants.length;
         F4T.participants = msg.data;
-        if (msg.data.length >= 1) document.getElementById('btn-mode-room').classList.remove('hidden');
-        if (msg.data.length >= 2 && !hasAutoJoinedRoom && coins.every(c => !c.pocketed)) {
-          hasAutoJoinedRoom = true;
-          mode = 'room';
-          playerCount = Math.max(2, Math.min(4, msg.data.length));
-          isFFA = playerCount >= 3;
-          placeStriker(300);
-          showBoardToast(`Room Sync live (${playerCount}P)!`);
-        }
-        if (mode === 'room' && F4T.isOwner() && msg.data.length > prevLen && prevLen > 0) {
-          setTimeout(() => F4T.sendRoom(makeStateSnapshot(), 'TCP'), 300);
+        if (msg.data.length &gt;= 2) {
+          const newCount = Math.max(2, Math.min(4, msg.data.length));
+          if (mode !== &#39;room&#39; || !hasAutoJoinedRoom) {
+            hasAutoJoinedRoom = true;
+            mode = &#39;room&#39;;
+            if (F4T.isOwner()) {
+              resetGame(true, newCount);
+            } else {
+              playerCount = newCount;
+              isFFA = playerCount &gt;= 3;
+              const owner = F4T.getOwner();
+              if (owner) F4T.sendRoom({ type: &#39;REQUEST_STATE&#39; }, &#39;TCP&#39;, owner.id);
+            }
+            showBoardToast(`Live Room Match (${newCount}P)!`);
+          } else if (msg.data.length &gt; prevLen) {
+            if (coins.every(c =&gt; !c.pocketed)) {
+              playerCount = newCount;
+              isFFA = playerCount &gt;= 3;
+            }
+            if (F4T.isOwner()) {
+              setTimeout(() =&gt; F4T.sendRoom(makeStateSnapshot(), &#39;TCP&#39;), 250);
+            }
+          }
+        } else {
+          hasAutoJoinedRoom = false;
         }
         updateUI();
-      } else if (msg.cmd === 'DISPLAY_MODE') {
+      } else if (msg.cmd === &#39;DISPLAY_MODE&#39;) {
         F4T.displayMode = msg.data;
-        systemMuted = (msg.data === 'MINIMIZED');
-      } else if (msg.cmd === 'READY') {
+        systemMuted = (msg.data === &#39;MINIMIZED&#39;);
+      } else if (msg.cmd === &#39;READY&#39;) {
         F4T.ready = true;
-        if (F4T.participants.length >= 2 && mode !== 'room' && coins.every(c => !c.pocketed)) {
-          hasAutoJoinedRoom = true;
-          mode = 'room';
-          playerCount = Math.max(2, Math.min(4, F4T.participants.length));
-          isFFA = playerCount >= 3;
-        }
-        if (F4T.connected && !F4T.isOwner()) {
-          const owner = F4T.getOwner();
-          if (owner) F4T.sendRoom({ type: 'REQUEST_STATE' }, 'TCP', owner.id);
+        if (F4T.connected) {
+          mode = &#39;room&#39;;
+          playerCount = Math.max(2, Math.min(4, F4T.participants.length || 2));
+          isFFA = playerCount &gt;= 3;
+          if (F4T.participants.length &gt;= 2) {
+            hasAutoJoinedRoom = true;
+            if (!F4T.isOwner()) {
+              const owner = F4T.getOwner();
+              if (owner) F4T.sendRoom({ type: &#39;REQUEST_STATE&#39; }, &#39;TCP&#39;, owner.id);
+            } else {
+              setTimeout(() =&gt; F4T.sendRoom(makeStateSnapshot(), &#39;TCP&#39;), 250);
+            }
+          }
         }
         updateUI();
-      } else if (msg.cmd === 'MESSAGE' && msg.data) {
+      } else if (msg.cmd === &#39;MESSAGE&#39; &amp;&amp; msg.data) {
         try {
-          const p = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data;
-          if (!p || typeof p !== 'object') return;
-          if (p.type === 'REQUEST_STATE') {
-            if (F4T.isOwner() || mode === 'room') F4T.sendRoom(makeStateSnapshot(), 'TCP', msg.from || null);
-          } else if (p.type === 'STATE') {
+          const p = typeof msg.data === &#39;string&#39; ? JSON.parse(msg.data) : msg.data;
+          if (!p || typeof p !== &#39;object&#39;) return;
+          if (p.type === &#39;REQUEST_STATE&#39;) {
+            if (mode !== &#39;room&#39; &amp;&amp; F4T.isOwner()) {
+              mode = &#39;room&#39;;
+              hasAutoJoinedRoom = true;
+              resetGame(true, Math.max(2, Math.min(4, F4T.participants.length || 2)));
+            } else if (F4T.isOwner() || mode === &#39;room&#39;) {
+              F4T.sendRoom(makeStateSnapshot(), &#39;TCP&#39;, msg.from || null);
+            }
+          } else if (p.type === &#39;STATE&#39;) {
             applyStateSnapshot(p);
-          } else if (p.type === 'SLIDE') {
-            mode = 'room';
-            if (phase === 'aim') {
-              if (typeof p.turn === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
+          } else if (p.type === &#39;SLIDE&#39;) {
+            mode = &#39;room&#39;;
+            if (phase === &#39;aim&#39;) {
+              if (typeof p.turn === &#39;number&#39;) turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
               placeStriker(p.pos);
             }
-          } else if (p.type === 'AIM') {
-            mode = 'room';
-            if (phase === 'aim') {
+          } else if (p.type === &#39;AIM&#39;) {
+            mode = &#39;room&#39;;
+            if (phase === &#39;aim&#39;) {
               if (p.active) {
-                if (typeof p.turn === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
+                if (typeof p.turn === &#39;number&#39;) turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
                 remoteDrag = { active: true, dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, power: Number(p.power) || 0 };
               } else {
                 remoteDrag.active = false;
               }
             }
-          } else if (p.type === 'SHOT') {
-            mode = 'room';
+          } else if (p.type === &#39;SHOT&#39;) {
+            mode = &#39;room&#39;;
             if (Array.isArray(p.coins)) applyCoins(p.coins);
-            if (typeof p.turn === 'number') turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
-            placeStriker(activeSeat().axis === 'x' ? p.sx : p.sy);
+            if (typeof p.turn === &#39;number&#39;) turnIdx = Math.max(0, Math.min(playerCount - 1, p.turn));
+            placeStriker(activeSeat().axis === &#39;x&#39; ? p.sx : p.sy);
             if (striker) { striker.x = p.sx; striker.y = p.sy; }
             executeShot(p.vx, p.vy, false);
-          } else if (p.type === 'RESET') {
-            mode = 'room';
+          } else if (p.type === &#39;RESET&#39;) {
+            mode = &#39;room&#39;;
             resetGame(false, p.count || Math.max(2, Math.min(4, F4T.participants.length)));
           }
         } catch (e) {}
@@ -1154,6 +1126,6 @@
     lucide.createIcons();
     resetGame(false);
     loop();
-  </script>
-</body>
-</html>
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
