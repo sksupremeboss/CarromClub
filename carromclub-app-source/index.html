@@ -255,14 +255,16 @@
           try { window.parent.postMessage(data, this.origin); } catch (e) {}
         }
       },
+      syncVerified: false,
+      lastRxAt: 0,
       sendReady() { this.post({ cmd: 'READY' }); },
       sendRoom(payload, protocol = 'TCP', targetId = null) {
-        if (!this.connected) return;
+        if (!this.connected || !this.ready) return;
         const toIds = targetId
           ? [normId(targetId)].filter(id => id && !sameId(id, this.me.id))
           : this.participants.filter(p => !sameId(p.id, this.me.id)).map(p => p.id);
         if (!toIds.length) return;
-        this.post({ cmd: 'MESSAGE', protocol, to: toIds.join('|'), data: payload });
+        this.post({ cmd: 'MESSAGE', protocol: 'TCP', to: toIds.join('|'), data: payload });
       },
       getOwner() {
         return getOrderedParticipants()[0] || null;
@@ -641,7 +643,16 @@
       });
       document.getElementById('ai-diff-wrap').style.display = mode === 'ai' ? 'flex' : 'none';
       if (inF4T) {
-        document.getElementById('f4t-badge').textContent = mode === 'ai' ? 'Free4Talk · vs AI' : `Free4Talk · ${roomTargetCount}P Live`;
+        const badgeEl = document.getElementById('f4t-badge');
+        if (mode === 'ai') {
+          badgeEl.textContent = 'Free4Talk · vs AI';
+        } else if (F4T.participants.length < 2) {
+          badgeEl.textContent = `Free4Talk · ${roomTargetCount}P (Waiting)`;
+        } else if (F4T.syncVerified) {
+          badgeEl.textContent = `Free4Talk · ${roomTargetCount}P Synced ✓`;
+        } else {
+          badgeEl.textContent = `Free4Talk · ${roomTargetCount}P Connecting…`;
+        }
       }
 
       const seatedCount = orderedRoom.length;
@@ -650,7 +661,7 @@
       const waitBanner = document.getElementById('room-wait-banner');
       if (mode === 'room' && inF4T && seatedCount < roomTargetCount) {
         waitBanner.classList.remove('hidden');
-        waitBanner.innerHTML = `Waiting for ${roomTargetCount}P players (<strong>${seatedCount}/${roomTargetCount}</strong> seated)… or pick <strong>vs AI</strong> / <strong>${Math.max(2, seatedCount)}P</strong>`;
+        waitBanner.innerHTML = `Ask other players to open <strong>CarromClub</strong> in this room (<strong>${seatedCount}/${roomTargetCount}</strong> joined)… or play <strong>vs AI</strong>`;
       } else {
         waitBanner.classList.add('hidden');
       }
@@ -989,7 +1000,7 @@
       document.getElementById('power-readout').textContent = `${Math.round((c / MAX_PULL) * 100)}%`;
       if (mode === 'room') {
         const now = performance.now();
-        if (now - lastUdpAim > 45) {
+        if (now - lastUdpAim > 100) {
           lastUdpAim = now;
           F4T.sendRoom({ type: 'AIM', active: true, dx: drag.dx, dy: drag.dy, power: drag.power, turn: turnIdx }, 'UDP');
         }
@@ -1016,7 +1027,7 @@
       const v = Number(slider.value); placeStriker(v);
       if (mode === 'room') {
         const now = performance.now();
-        if (now - lastUdpSlide > 40) {
+        if (now - lastUdpSlide > 90) {
           lastUdpSlide = now;
           F4T.sendRoom({ type: 'SLIDE', pos: v, turn: turnIdx }, 'UDP');
         }
@@ -1165,9 +1176,12 @@
           id: normId(item && typeof item === 'object' ? (item.id ?? item.participantId ?? item.userId) : item),
           role: (item && typeof item === 'object' && item.role) ? item.role : 'GUEST'
         })).filter(item => item.id);
-        // Self-heal ME.id if only 1 participant is in the app session
+        // Self-heal ME.id if not found in PARTICIPANT_LIST
         if (F4T.participants.length === 1 && !sameId(F4T.me.id, F4T.participants[0].id)) {
           F4T.me.id = F4T.participants[0].id;
+        } else if (F4T.me.role === 'OWNER' && !F4T.participants.some(x => sameId(x.id, F4T.me.id))) {
+          const ow = F4T.participants.find(x => x.role === 'OWNER');
+          if (ow) F4T.me.id = ow.id;
         }
         ensureInitialSeats();
         const seatedNow = getSeatedParticipants();
@@ -1210,9 +1224,13 @@
           isFFA = seated.length >= 3;
           if (F4T.participants.length >= 2) {
             hasAutoJoinedRoom = true;
+            F4T.sendRoom({ type: 'PING', senderId: F4T.me.id }, 'TCP');
             if (!F4T.isOwner()) {
               const owner = F4T.getOwner();
-              if (owner) F4T.sendRoom({ type: 'REQUEST_STATE' }, 'TCP', owner.id);
+              if (owner) {
+                F4T.sendRoom({ type: 'REQUEST_STATE', senderId: F4T.me.id }, 'TCP', owner.id);
+                setTimeout(() => { if (!F4T.syncVerified) F4T.sendRoom({ type: 'REQUEST_STATE', senderId: F4T.me.id }, 'TCP', owner.id); }, 1400);
+              }
             } else {
               setTimeout(() => F4T.sendRoom(makeStateSnapshot(), 'TCP'), 250);
             }
@@ -1223,6 +1241,16 @@
         try {
           const p = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data;
           if (!p || typeof p !== 'object') return;
+          F4T.syncVerified = true;
+          F4T.lastRxAt = Date.now();
+          if (p.type === 'PING') {
+            F4T.sendRoom({ type: 'PONG', senderId: F4T.me.id }, 'TCP', msg.from || p.senderId || null);
+            updateUI();
+            return;
+          } else if (p.type === 'PONG') {
+            updateUI();
+            return;
+          }
           if (p.type === 'JOIN_SEAT') {
             applySeatChange('JOIN', msg.from || p.senderId);
             if (F4T.isOwner()) F4T.sendRoom(makeStateSnapshot(), 'TCP');
