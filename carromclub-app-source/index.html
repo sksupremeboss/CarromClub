@@ -199,6 +199,13 @@
           <span id="room-seat-summary" class="text-[10px] text-amber-200/80 font-semibold truncate">1/4 seated</span>
           <button type="button" id="btn-seat-toggle" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-[10px] font-extrabold transition-colors shrink-0">Join Game</button>
         </div>
+        <div id="join-request-card" class="hidden rounded-xl bg-emerald-950/70 border border-emerald-400/50 p-2 space-y-1.5">
+          <div id="join-request-text" class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-100"></div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="btn-accept-join" class="py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-[10px] font-extrabold transition-colors">Accept &amp; Restart</button>
+            <button type="button" id="btn-decline-join" class="py-1 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100 text-[10px] font-bold transition-colors">Decline</button>
+          </div>
+        </div>
       </div>
 
       <!-- Striker Baseline Slider -->
@@ -241,6 +248,8 @@
     function sameId(a, b) { const na = normId(a), nb = normId(b); return na !== '' && na === nb; }
 
     let roomSeats = []; // Up to 4 participant IDs actively seated at the Carrom board
+    let pendingJoinRequests = []; // Participant IDs asking to join as 3rd/4th player
+    let myJoinRequested = false;
 
     const F4T = {
       connected: false,
@@ -317,7 +326,7 @@
     function inlineNameIframeHTML(id, color = '#1c1917', fs = '11px', maxW = '92px') {
       return `<iframe src="${makeProfileUrl('name', id, { fontFamily: 'Inter,sans-serif', fontSize: fs, fontWeight: '800', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '15px' })}" sandbox="allow-scripts allow-same-origin" scrolling="no" title="Player Name" style="width:${maxW};max-width:${maxW};height:16px;border:none;background:transparent;overflow:hidden;pointer-events:none;display:inline-block;vertical-align:middle;flex-shrink:1;"></iframe>`;
     }
-    const _uiKeys = { bar: '', sb: '', turn: '', queen: '', role: '' };
+    const _uiKeys = { bar: '', sb: '', turn: '', queen: '', role: '', req: '' };
     function renderParticipantsStrip() {
       const bar = document.getElementById('f4t-participants-bar');
       if (!F4T.connected || !F4T.participants.length) { bar.classList.add('hidden'); _uiKeys.bar = ''; return; }
@@ -462,7 +471,10 @@
       clearTimeout(aiTimer);
       mode = 'room';
       if (Array.isArray(p.roomSeats)) roomSeats = p.roomSeats.map(normId).filter(Boolean).slice(0, 4);
+      ensureInitialSeats();
       const seated = getSeatedParticipants();
+      if (F4T.getMySeatIndex() >= 0) myJoinRequested = false;
+      pendingJoinRequests = pendingJoinRequests.filter(id => !roomSeats.some(sid => sameId(sid, id)));
       if (typeof p.playerCount === 'number') playerCount = Math.max(2, Math.min(4, p.playerCount));
       else playerCount = Math.max(2, Math.min(4, seated.length || 2));
       isFFA = typeof p.isFFA === 'boolean' ? p.isFFA : (playerCount >= 3);
@@ -542,7 +554,7 @@
       updateUI();
       showBoardToast(isFFA ? `${playerCount}P Free-for-All! ${playerName(0)} starts` : `New Match! ${playerName(0)} breaks`);
       if (broadcast && mode === 'room') {
-        F4T.sendRoom({ type: 'RESET', count: playerCount }, 'TCP');
+        F4T.sendRoom({ type: 'RESET', count: playerCount, roomSeats: roomSeats.slice(0, 4) }, 'TCP');
         F4T.sendRoom(makeStateSnapshot(), 'TCP');
       }
     }
@@ -662,16 +674,42 @@
           btnToggle.disabled = false;
           btnToggle.className = 'px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-amber-100 text-[10px] font-bold transition-colors shrink-0';
         } else if (seatedCount < 4) {
-          btnToggle.textContent = '+ Join Game';
-          btnToggle.disabled = false;
-          btnToggle.className = 'px-2.5 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-[10px] font-extrabold transition-colors shrink-0';
+          if (myJoinRequested && seatedCount >= 2) {
+            btnToggle.textContent = 'Requested…';
+            btnToggle.disabled = true;
+            btnToggle.className = 'px-2.5 py-1 rounded-lg bg-amber-400/25 text-amber-200 text-[10px] font-bold shrink-0 cursor-wait';
+          } else {
+            btnToggle.textContent = seatedCount >= 2 ? 'Ask to Join' : '+ Join Game';
+            btnToggle.disabled = false;
+            btnToggle.className = 'px-2.5 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-[10px] font-extrabold transition-colors shrink-0';
+          }
         } else {
           btnToggle.textContent = 'Table Full';
           btnToggle.disabled = true;
           btnToggle.className = 'px-2.5 py-1 rounded-lg bg-white/10 text-amber-200/50 text-[10px] font-bold shrink-0 cursor-not-allowed';
         }
+
+        // Show Join Request approval card to seated players when a 3rd/4th player asks to join
+        const activeIds = new Set(F4T.participants.map(p => normId(p.id)));
+        pendingJoinRequests = pendingJoinRequests.filter(id => activeIds.has(normId(id)) && !roomSeats.some(sid => sameId(sid, id)));
+        const reqCard = document.getElementById('join-request-card');
+        if (mySeat >= 0 && seatedCount < 4 && pendingJoinRequests.length > 0) {
+          const reqId = pendingJoinRequests[0];
+          const nextTotal = seatedCount + 1;
+          reqCard.classList.remove('hidden');
+          const reqKey = `${reqId}:${nextTotal}`;
+          if (_uiKeys.req !== reqKey) {
+            _uiKeys.req = reqKey;
+            document.getElementById('join-request-text').innerHTML = `${avatarIframeHTML(reqId, 18)}${inlineNameIframeHTML(reqId, '#d1fae5', '10px', '84px')}<span class="shrink-0">asks to join (${nextTotal}P)</span>`;
+          }
+        } else {
+          reqCard.classList.add('hidden');
+          _uiKeys.req = '';
+        }
       } else {
         seatBar.classList.add('hidden');
+        document.getElementById('join-request-card').classList.add('hidden');
+        _uiKeys.req = '';
       }
 
       const rp = document.getElementById('room-role-pill');
@@ -1106,11 +1144,45 @@
     document.getElementById('btn-seat-toggle').addEventListener('click', () => {
       if (!F4T.connected || mode !== 'room') return;
       const mySeat = F4T.getMySeatIndex();
-      const action = mySeat >= 0 ? 'LEAVE' : 'JOIN';
-      if (action === 'JOIN' && getSeatedParticipants().length >= 4) return;
-      applySeatChange(action, F4T.me.id);
-      F4T.sendRoom({ type: action === 'JOIN' ? 'JOIN_SEAT' : 'LEAVE_SEAT' }, 'TCP');
-      if (F4T.isOwner()) F4T.sendRoom(makeStateSnapshot(), 'TCP');
+      const seated = getSeatedParticipants();
+      if (mySeat >= 0) {
+        applySeatChange('LEAVE', F4T.me.id);
+        F4T.sendRoom({ type: 'LEAVE_SEAT' }, 'TCP');
+        if (F4T.isOwner()) F4T.sendRoom(makeStateSnapshot(), 'TCP');
+        return;
+      }
+      if (seated.length >= 4) return;
+      if (seated.length >= 2) {
+        // 2P or 3P game is active: ask seated players to join & restart synced from beginning
+        myJoinRequested = true;
+        F4T.sendRoom({ type: 'JOIN_REQUEST' }, 'TCP');
+        updateUI();
+        showBoardToast('Join request sent to players…');
+      } else {
+        applySeatChange('JOIN', F4T.me.id);
+        F4T.sendRoom({ type: 'JOIN_SEAT' }, 'TCP');
+        if (F4T.isOwner()) F4T.sendRoom(makeStateSnapshot(), 'TCP');
+      }
+    });
+
+    document.getElementById('btn-accept-join').addEventListener('click', () => {
+      if (!F4T.connected || mode !== 'room' || !pendingJoinRequests.length) return;
+      const reqId = pendingJoinRequests.shift();
+      if (!roomSeats.some(id => sameId(id, reqId)) && roomSeats.length < 4) {
+        roomSeats.push(normId(reqId));
+      }
+      const seatedNow = getSeatedParticipants();
+      F4T.sendRoom({ type: 'JOIN_ACCEPTED', targetId: reqId }, 'TCP');
+      // Restart from fresh board so all 3 or 4 players sync cleanly from the start!
+      resetGame(true, seatedNow.length);
+      showBoardToast(`${seatedNow.length}P Match started from beginning!`);
+    });
+
+    document.getElementById('btn-decline-join').addEventListener('click', () => {
+      if (!F4T.connected || !pendingJoinRequests.length) return;
+      const reqId = pendingJoinRequests.shift();
+      F4T.sendRoom({ type: 'JOIN_DECLINED', targetId: reqId }, 'TCP');
+      updateUI();
     });
 
     // =========================================================================
@@ -1195,7 +1267,30 @@
         try {
           const p = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data;
           if (!p || typeof p !== 'object') return;
-          if (p.type === 'JOIN_SEAT') {
+          if (p.type === 'JOIN_REQUEST') {
+            const rid = normId(msg.from);
+            if (rid && !roomSeats.some(id => sameId(id, rid)) && !pendingJoinRequests.some(id => sameId(id, rid)) && getSeatedParticipants().length < 4) {
+              pendingJoinRequests.push(rid);
+              updateUI();
+              if (F4T.getMySeatIndex() >= 0) showBoardToast('New player asked to join!');
+            }
+          } else if (p.type === 'JOIN_ACCEPTED') {
+            const tid = normId(p.targetId);
+            pendingJoinRequests = pendingJoinRequests.filter(id => !sameId(id, tid));
+            if (sameId(tid, F4T.me.id)) {
+              myJoinRequested = false;
+              showBoardToast('Join accepted! Starting fresh match…');
+            }
+            updateUI();
+          } else if (p.type === 'JOIN_DECLINED') {
+            const tid = normId(p.targetId);
+            pendingJoinRequests = pendingJoinRequests.filter(id => !sameId(id, tid));
+            if (sameId(tid, F4T.me.id)) {
+              myJoinRequested = false;
+              showBoardToast('Join request declined — watching live');
+            }
+            updateUI();
+          } else if (p.type === 'JOIN_SEAT') {
             applySeatChange('JOIN', msg.from);
             if (F4T.isOwner()) F4T.sendRoom(makeStateSnapshot(), 'TCP');
           } else if (p.type === 'LEAVE_SEAT') {
@@ -1237,7 +1332,11 @@
             executeShot(p.vx, p.vy, false);
           } else if (p.type === 'RESET') {
             mode = 'room';
-            resetGame(false, p.count || Math.max(2, Math.min(4, F4T.participants.length)));
+            if (Array.isArray(p.roomSeats)) roomSeats = p.roomSeats.map(normId).filter(Boolean).slice(0, 4);
+            ensureInitialSeats();
+            if (F4T.getMySeatIndex() >= 0) myJoinRequested = false;
+            pendingJoinRequests = pendingJoinRequests.filter(id => !roomSeats.some(sid => sameId(sid, id)));
+            resetGame(false, p.count || Math.max(2, Math.min(4, getSeatedParticipants().length || 2)));
           }
         } catch (e) {}
       }
